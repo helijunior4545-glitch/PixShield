@@ -38,3 +38,6 @@ urlpatterns += [path("command/",command)]
 
 from .alerts import alerts
 urlpatterns += [path("api/organizations/<uuid:org_id>/alerts/",alerts),path("api/organizations/<uuid:org_id>/alerts/<uuid:alert_id>/",alerts)]
+
+from .soc import soc,assignees
+urlpatterns += [path("soc/",soc),path("api/organizations/<uuid:org_id>/assignees/",assignees)]
