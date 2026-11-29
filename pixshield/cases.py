@@ -1,7 +1,7 @@
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 from django.db import transaction
-from .models import Case, Membership, Investigation
+from .models import Case, Membership, Investigation, AuditEvent
 from .tenant import body
 
 def serialize(case):
@@ -68,6 +68,7 @@ def cases(request,org_id,case_id=None):
                 raise ValueError("Investigation not found")
             if "investigations" in data:
                 case.investigations.set(rows)
+            AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="case.create" if status==201 else "case.update",target=str(case.pk))
             return JsonResponse(serialize(case),status=status)
     except (ValueError,TypeError) as exc:
         return JsonResponse({"error":str(exc)},status=400)

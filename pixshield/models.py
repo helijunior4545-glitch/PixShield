@@ -27,3 +27,10 @@ class Case(models.Model):
     status=models.CharField(max_length=12,default="open")
     investigations=models.ManyToManyField(Investigation,blank=True)
     created_at=models.DateTimeField(auto_now_add=True)
+
+class AuditEvent(models.Model):
+    organization=models.ForeignKey(Organization,on_delete=models.CASCADE)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    action=models.CharField(max_length=40)
+    target=models.CharField(max_length=64)
+    created_at=models.DateTimeField(auto_now_add=True)

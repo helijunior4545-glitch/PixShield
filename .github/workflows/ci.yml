@@ -24,3 +24,12 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py migrate --noinput
       - run: python manage.py test -v 2
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python manage.py shell -c "from django.contrib.auth import get_user_model; get_user_model().objects.create_user(username='ci-owner',password='ci-only-password')"
+      - run: |
+          python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/pixshield.log 2>&1 &
+          trap 'cat /tmp/pixshield.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/workspace/ >/dev/null && break; sleep 1; done
+          python tests/browser_smoke.py
+      - run: docker build -t pixshield:ci .

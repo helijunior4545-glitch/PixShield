@@ -4,7 +4,7 @@ from django.views.decorators.http import require_http_methods
 from django.db import transaction
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import ensure_csrf_cookie
-from .models import Organization, Membership, Investigation
+from .models import Organization, Membership, Investigation, AuditEvent
 from .intelligence import investigate
 
 def body(request):
@@ -47,6 +47,7 @@ def organizations(request):
         with transaction.atomic():
             org=Organization.objects.create(name=name.strip())
             Membership.objects.create(organization=org,user=request.user,role="owner")
+            AuditEvent.objects.create(organization=org,actor=request.user,action="organization.create",target=str(org.pk))
         return JsonResponse({"id":str(org.id)},status=201)
     return JsonResponse({"organizations":list(Membership.objects.filter(user=request.user).values("organization_id","organization__name","role"))})
 
@@ -67,5 +68,7 @@ def investigations(request,org_id):
         evidence=investigate(data.get("payload",""),data.get("message",""),data.get("url",""),data.get("disabled",[]))
     except (ValueError,UnicodeError) as e:
         return JsonResponse({"error":str(e)},status=400)
-    row=Investigation.objects.create(organization_id=org_id,creator=request.user,evidence=evidence)
+    with transaction.atomic():
+        row=Investigation.objects.create(organization_id=org_id,creator=request.user,evidence=evidence)
+        AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="investigation.create",target=str(row.pk))
     return JsonResponse({"id":str(row.id),"evidence":evidence},status=201)

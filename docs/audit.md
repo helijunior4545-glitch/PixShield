@@ -1,0 +1,2 @@
+# V7 audit and quality
+Audit events are written atomically with organization creation, investigation creation and case changes. Owner-only audit API returns latest 100 events. This is not an immutable or tamper-proof ledger. Browser smoke test exercises login, organization creation, investigation, case, graph and logout. CI also builds Docker. Member administration, distributed login throttling, dependency scanning and production review remain pending. Apply migration 0003.
