@@ -47,3 +47,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/policy/",policy)]
 
 from .automation import automation,operational_policy,decisions
 urlpatterns += [path("automation/",automation),path("api/organizations/<uuid:org_id>/operational-policy/",operational_policy),path("api/organizations/<uuid:org_id>/decisions/",decisions)]
+
+from .threat import indicators
+urlpatterns += [path("api/organizations/<uuid:org_id>/indicators/",indicators),path("api/organizations/<uuid:org_id>/indicators/<uuid:indicator_id>/",indicators)]

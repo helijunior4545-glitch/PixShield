@@ -56,3 +56,14 @@ class AutomationPolicy(models.Model):
     threshold=models.PositiveSmallIntegerField(default=65)
     escalate=models.BooleanField(default=False)
     sla_hours=models.PositiveSmallIntegerField(default=24)
+
+class ThreatIndicator(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    organization=models.ForeignKey(Organization,on_delete=models.CASCADE)
+    domain=models.CharField(max_length=253)
+    source=models.CharField(max_length=160)
+    confidence=models.PositiveSmallIntegerField(default=50)
+    active=models.BooleanField(default=True)
+    expires_at=models.DateTimeField()
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["organization","domain"],name="unique_org_domain")]

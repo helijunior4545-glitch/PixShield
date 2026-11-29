@@ -8,6 +8,7 @@ from .models import Organization, Membership, Investigation, AuditEvent
 from .intelligence import investigate
 from .throttle import reserve
 from .policy import apply_policy
+from .threat import enrich
 
 def body(request):
     if request.content_type!="application/json" or len(request.body)>32768:
@@ -78,6 +79,7 @@ def investigations(request,org_id):
         return JsonResponse({"error":str(e)},status=400)
     with transaction.atomic():
         Organization.objects.select_for_update().get(pk=org_id)
+        evidence=enrich(org_id,data.get('url',''),evidence)
         row=Investigation.objects.create(organization_id=org_id,creator=request.user,evidence=evidence)
         AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="investigation.create",target=str(row.pk))
         apply_policy(row,request.user)
