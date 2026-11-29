@@ -76,7 +76,7 @@ def external_analyze(request):
         candidate=IntegrationKey.objects.filter(digest=digest(auth[7:])).values("organization_id").first()
         if not candidate:return JsonResponse({"error":"Invalid credential"},status=401)
         Organization.objects.select_for_update().get(pk=candidate["organization_id"])
-        key=IntegrationKey.objects.select_for_update().filter(digest=digest(auth[7:]),active=True).first()
+        key=IntegrationKey.objects.select_for_update().filter(digest=digest(auth[7:])).first()
         if not key:return JsonResponse({"error":"Invalid credential"},status=401)
         if not key.active:
             record(key,"credential.revoked_attempt","high")
