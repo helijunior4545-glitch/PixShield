@@ -1,6 +1,8 @@
 "use strict";
 const el=id=>document.getElementById(id);
-let generation=0;
+let generation=0, busy=false;
+function lock(value){busy=value;el("org").disabled=value;el("keyForm").querySelector("button").disabled=value;el("keys").querySelectorAll("button").forEach(b=>b.disabled=value)}
+function reveal(value){el("secretInput").value=value.token;el("secret").hidden=false;}
 function base(){return "/api/organizations/"+encodeURIComponent(el("org").value)+"/credentials/"}
 function append(host,tag,text){const node=document.createElement(tag);node.textContent=text;host.append(node);return node}
 function csrf(){const raw=document.cookie.split(";").map(s=>s.trim()).find(s=>s.startsWith("csrftoken="));return raw?decodeURIComponent(raw.slice(10)):""}
@@ -22,14 +24,22 @@ async function refresh(){
     for(const k of keys){
       const item=append(el("keys"),"article","");
       append(item,"h3",k.label+" · "+k.scope);
-      append(item,"p",(k.active?"Ativa":"Revogada")+" · "+k.total_requests+" chamadas");
+      append(item,"p",(!k.active?"Revogada":k.expires_at&&Date.parse(k.expires_at)<=Date.now()?"Expirada":"Ativa")+" · "+k.total_requests+" chamadas");
+      append(item,"p","Validade: "+(k.expires_at?new Date(k.expires_at).toLocaleString("pt-BR"):"Sem expiração (legada)"));
       if(k.active){
+        const days=append(item,"input","");days.type="number";days.min="1";days.max="365";days.value="90";days.setAttribute("aria-label","Dias de validade da rotação");
+        const rotate=append(item,"button","Rotacionar");rotate.type="button";
+        rotate.addEventListener("click",async()=>{
+          if(busy)return;const n=Number(days.value);if(!Number.isInteger(n)||n<1||n>365){el("notice").textContent="Validade deve ser de 1 a 365 dias";return}
+          if(!window.confirm("Rotacionar? O token anterior perderá a validade imediatamente."))return;
+          lock(true);forget();try{const value=await api(url+k.id+"/","POST",{expires_in_days:n});reveal(value);await refresh()}catch(err){el("notice").textContent=err.message}finally{lock(false)}
+        });
         const button=append(item,"button","Revogar");button.type="button";
         button.addEventListener("click",async()=>{
-          if(!window.confirm("Revogar esta chave?"))return;
-          button.disabled=true;
+          if(busy||!window.confirm("Revogar esta chave?"))return;
+          lock(true);
           try{await api(url+k.id+"/","DELETE");if(g===generation){forget();await refresh()}}
-          catch(err){if(g===generation)el("notice").textContent=err.message;button.disabled=false}
+          catch(err){if(g===generation)el("notice").textContent=err.message;}finally{lock(false)}
         });
       }
     }
@@ -45,15 +55,15 @@ if(el("org")){
     catch(err){el("notice").textContent="Mostre a chave e copie manualmente"}
   });
   el("keyForm").addEventListener("submit",async event=>{
-    event.preventDefault();const g=generation;const btn=el("keyForm").querySelector("button");btn.disabled=true;forget();
+    event.preventDefault();if(busy)return;const g=generation;lock(true);forget();
     try{
-      const value=await api(base(),"POST",{label:el("label").value,scope:el("scope").value});
+      const value=await api(base(),"POST",{label:el("label").value,scope:el("scope").value,expires_in_days:Number(el("expiry").value)});
       if(g===generation){el("secretInput").value=value.token;el("secret").hidden=false;await refresh()}
     }catch(err){if(g===generation)el("notice").textContent=err.message}
-    finally{btn.disabled=false}
+    finally{lock(false)}
   });
   el("playForm").addEventListener("submit",async event=>{
-    event.preventDefault();const g=generation,token=el("secretInput").value;
+    event.preventDefault();if(busy)return;const g=generation,token=el("secretInput").value;
     if(!token){el("result").textContent="Crie uma chave nesta sessão para usar o playground.";return}
     try{
       const value=await api("/api/v1/analyze/","POST",{message:el("message").value},token);

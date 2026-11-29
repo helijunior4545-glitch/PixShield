@@ -15,7 +15,7 @@
 <h2>Credenciais</h2>
 <form id="keyForm"><label for="label">Nome da integração</label><input id="label" maxlength="120" required>
 <label for="scope">Escopo</label><select id="scope"><option value="analyze">Análise + watchlist</option><option value="analyze_basic">Somente análise</option></select>
-<button type="submit">Criar chave</button></form>
+<label for="expiry">Validade em dias</label><input id="expiry" type="number" min="1" max="365" value="90" required><button type="submit">Criar chave</button></form>
 <section id="secret" hidden><p>Guarde a chave agora: não será apresentada novamente após sair desta página.</p>
 <input id="secretInput" type="password" readonly autocomplete="off" aria-label="Chave recém-criada">
 <button type="button" id="showKey">Mostrar</button><button type="button" id="copyKey">Copiar</button><button type="button" id="clearKey">Descartar</button></section>

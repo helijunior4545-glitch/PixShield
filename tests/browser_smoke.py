@@ -35,6 +35,17 @@ with sync_playwright() as p:
     expect(page.locator("#keys")).to_contain_text("Browser integration")
     page.locator("#playForm button").click()
     expect(page.locator("#result")).to_contain_text('"score"')
+    old_token=page.locator("#secretInput").input_value()
+    page.get_by_label("Dias de validade da rotação").fill("30")
+    page.once("dialog",lambda dialog: dialog.accept())
+    page.get_by_role("button",name="Rotacionar").click()
+    expect(page.locator("#notice")).to_have_text("Credenciais carregadas")
+    new_token=page.locator("#secretInput").input_value()
+    assert new_token and new_token!=old_token
+    for token,code in [(old_token,401),(new_token,200)]:
+        response=page.request.post("http://127.0.0.1:8000/api/v1/analyze/",data={"message":"Synthetic"},headers={"Authorization":"Bearer "+token})
+        assert response.status==code
+    print("Credential rotation browser checks passed")
     page.once("dialog",lambda dialog: dialog.accept())
     page.get_by_role("button",name="Revogar").click()
     expect(page.locator("#keys")).to_contain_text("Revogada")

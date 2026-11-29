@@ -7,3 +7,6 @@ Run `python manage.py migrate --noinput`, then schedule `python manage.py sample
 
 ## V30.3 retention
 `python manage.py purge_operational_data` previews only. Add `--apply` to delete. Defaults: health 30 days, security buckets 180 days; override with `--health-days` and `--security-days`. Global administrator CLI only, not a tenant API. Does not delete investigations, cases, decisions, audit events or credentials. No automatic scheduling; review legal retention requirements and backups before applying. Large purges are not batched.
+
+## V30.4
+Developer Portal supports expiry on issuance and rotation (1–365 days), immediate old-token invalidation, and one-time display. Revoked keys cannot rotate. Coordinate rotation with integration clients; no grace period. Browser smoke verifies old token rejected and new token accepted.
