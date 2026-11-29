@@ -32,6 +32,22 @@ def credentials(request,org_id,key_id=None):
             key.active=False;key.save(update_fields=["active"])
             AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.revoke",target=str(key.pk))
             return JsonResponse({"revoked":True})
+        if request.method=="POST" and key_id:
+            key=qs.select_for_update().filter(pk=key_id).first()
+            if not key:return JsonResponse({"error":"Not found"},status=404)
+            if not key.active:return JsonResponse({"error":"Credential revoked"},status=409)
+            try:
+                data=body(request)
+                days=data.get("expires_in_days",90)
+                if set(data)-{"expires_in_days"} or type(days) is not int or not 1<=days<=365:
+                    raise ValueError("Invalid rotation input")
+            except ValueError as e:return JsonResponse({"error":str(e)},status=400)
+            token="ps_"+secrets.token_urlsafe(32)
+            key.digest=digest(token)
+            key.expires_at=timezone.now()+timedelta(days=days)
+            key.save(update_fields=["digest","expires_at"])
+            AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.rotate",target=str(key.pk))
+            return JsonResponse({"id":str(key.pk),"token":token,"scope":key.scope,"expires_at":key.expires_at.isoformat()})
         if request.method!="POST" or key_id:return JsonResponse({"error":"Invalid operation"},status=405)
         try:
             data=body(request);label=data.get("label");scope=data.get("scope","analyze")
