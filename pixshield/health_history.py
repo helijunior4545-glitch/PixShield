@@ -8,8 +8,8 @@ from .models import HealthSample
 
 def history_summary():
     qs=HealthSample.objects.filter(observed_at__gte=timezone.now()-timedelta(hours=24))
-    stats=qs.aggregate(total=Count("id"),healthy=Count("id",filter=Q(healthy=True)),average_ms=Avg("latency_ms",filter=Q(healthy=True)),max_ms=Max("latency_ms",filter=Q(healthy=True)))
-    stats["observed_success_pct"]=round(100*stats["healthy"]/stats["total"],2) if stats["total"] else None
+    stats=qs.aggregate(total=Count("id"),healthy_count=Count("id",filter=Q(healthy=True)),average_ms=Avg("latency_ms",filter=Q(healthy=True)),max_ms=Max("latency_ms",filter=Q(healthy=True)))
+    stats["observed_success_pct"]=round(100*stats["healthy_count"]/stats["total"],2) if stats["total"] else None
     stats["samples"]=list(qs.order_by("-observed_at","-pk").values("observed_at","healthy","latency_ms")[:100])
     return stats
 
