@@ -50,3 +50,7 @@ Para produção, defina `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` (forte), `DJANGO_A
 ## Licença
 
 MIT.
+
+## V30 operational release candidate
+
+See [release gates and deployment runbook](docs/release-v30.md), [operations](docs/operations.md) and [recovery](docs/recovery.md). Release status depends on the full CI result; this is not production certification.
