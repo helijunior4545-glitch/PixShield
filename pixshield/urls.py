@@ -23,3 +23,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/members/",members)]
 
 from .lab import lab,lab_api
 urlpatterns += [path("lab/",lab),path("api/lab/",lab_api)]
+
+from .overview import overview
+urlpatterns += [path("overview/",overview)]
