@@ -7,3 +7,6 @@ Evidence accepts optional ISO-8601 occurred_at with explicit timezone, normalize
 
 ## V31.3
 New evidence records receive a versioned canonical SHA-256 over identifiers, asserted content hash, category, reference, actor and timestamps. Integrity endpoint returns match, mismatch or unsealed. Legacy rows remain unsealed; no retrospective trust is assigned. This is a local consistency check, not a signature, independent timestamp, immutable log or proof of authenticity. A privileged actor who changes both data and digest can defeat it. External anchoring and provenance remain future work. Migration 0017 required. Recovery drill now checks both commercial tables (row counts only).
+
+## V31.4
+GET commercial-transactions/<uuid>/trust/ exposes separate integrity, submitter attribution, source authentication and independent confirmation dimensions. No source is independently authenticated in this release; all records remain declared or integrity_conflict. No amount-dependent trust rules or automatic legitimacy verdict. Counts cover only the first 500 records and truncation is explicit. No migration. The local seal is not independent proof of submitter identity. External authenticated connectors are future work.

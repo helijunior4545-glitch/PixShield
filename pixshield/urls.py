@@ -98,3 +98,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .commercial import integrity
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/evidence/<uuid:evidence_id>/integrity/",integrity)]
+
+from .evidence_trust import trust
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/trust/",trust)]
