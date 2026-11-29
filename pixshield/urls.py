@@ -53,3 +53,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/indicators/",indicators),p
 
 from .watchlist import watchlist,bulk
 urlpatterns += [path("watchlist/",watchlist),path("api/organizations/<uuid:org_id>/indicator-import/",bulk)]
+
+from .network import network,network_page
+urlpatterns += [path("network/",network_page),path("api/organizations/<uuid:org_id>/network/",network)]
