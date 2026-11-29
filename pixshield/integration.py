@@ -39,7 +39,7 @@ def credentials(request,org_id,key_id=None):
         except ValueError as e:return JsonResponse({"error":str(e)},status=400)
         if qs.filter(active=True).count()>=20:return JsonResponse({"error":"Active key limit"},status=409)
         token="ps_"+secrets.token_urlsafe(32)
-        key=qs.create(label=label.strip(),digest=digest(token),scope=scope)
+        key=qs.create(organization_id=org_id,label=label.strip(),digest=digest(token),scope=scope)
         AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.create",target=str(key.pk))
         return JsonResponse({"id":str(key.pk),"token":token,"scope":scope},status=201)
 
