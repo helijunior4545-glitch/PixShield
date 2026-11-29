@@ -1,0 +1,3 @@
+# V29 security release
+
+Credential expiry and rotation, per-key and organization fixed-window quotas, tenant-scoped aggregated security events and owner-only security center. PostgreSQL concurrency tests cover quota boundaries. Run migrations 0011–0013 before serving traffic. Existing credentials without expiry remain valid until rotated or revoked. Limits are fixed at 60/key and 300/organization per minute. Event list is capped at 200 groups; retention and sustained load testing remain outstanding. Unknown tokens are not attributed to tenants. Rotation is available through the API, not the UI. Browser smoke checks cover security center filters and mobile overflow; these are not a manual aesthetic review.

@@ -1,5 +1,5 @@
 {% load static %}
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Security Command Center | PixShield</title><link rel="stylesheet" href="{% static 'pixshield/product.css' %}"><link rel="stylesheet" href="{% static 'pixshield/command.css' %}"><script defer src="{% static 'pixshield/security_center.js' %}"></script></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Security Command Center | PixShield</title><link rel="stylesheet" href="{% static 'pixshield/product.css' %}"><link rel="stylesheet" href="{% static 'pixshield/command.css' %}"><script defer src="{% static 'pixshield/security_center.js' %}"></script><link rel="stylesheet" href="{% static 'pixshield/security_center.css' %}"></head><body>
 <nav><a href="/overview/">PixShield</a> <a href="/developer/">Developer</a> <a href="/workspace/">Workspace</a></nav>
 <main><h1>Security Command Center</h1><p>Eventos de segurança por organização. Últimos 200 grupos de eventos; não representa todo o histórico.</p>
 <label>Organização <select id="org"><option value="">Selecione</option>{% for m in memberships %}<option value="{{ m.organization_id }}">{{ m.organization.name }}</option>{% endfor %}</select></label>
