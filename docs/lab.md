@@ -1,0 +1,2 @@
+# V10 Fraud Intelligence Lab
+Public /lab/ compares a fixed baseline threshold of 65 with a candidate threshold and optional disabled contextual rules. Ten manually labeled synthetic fixtures include ambiguous benign language and subtle fraud. Confusion matrix, accuracy, precision and recall are calculated from actual engine output. Undefined ratios are null. This is a demonstration dataset, not independent validation or real-world fraud accuracy. No new migration. Browser coverage for this page remains pending.
