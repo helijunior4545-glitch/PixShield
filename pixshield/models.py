@@ -135,10 +135,14 @@ class CommercialTransaction(models.Model):
 class TransactionEvidence(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
     commercial_transaction=models.ForeignKey(CommercialTransaction,on_delete=models.CASCADE)
-    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,null=True,blank=True)
     kind=models.CharField(max_length=24)
     source_reference=models.CharField(max_length=160)
     content_sha256=models.CharField(max_length=64)
     created_at=models.DateTimeField(auto_now_add=True)
     occurred_at=models.DateTimeField(null=True,blank=True)
     record_sha256=models.CharField(max_length=64,blank=True,default="")
+    credential=models.ForeignKey(IntegrationKey,on_delete=models.PROTECT,null=True,blank=True)
+    ingestion_id=models.CharField(max_length=120,null=True,blank=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["commercial_transaction","ingestion_id"],name="unique_evidence_ingestion")]

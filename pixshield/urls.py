@@ -104,3 +104,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .correlation import correlation
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/correlation/",correlation)]
+
+from .ingestion import ingest
+urlpatterns += [path("api/v1/evidence/",ingest)]

@@ -13,3 +13,6 @@ GET commercial-transactions/<uuid>/trust/ exposes separate integrity, submitter 
 
 ## V31.5
 Correlation GET groups asserted evidence within one commercial transaction, excludes integrity mismatches from groups, flags multiple hashes for the same category/reference and selected reversed declared sequences when each category has exactly one dated record. These are review signals, not proof of fraud. No assumption that payment must precede delivery. Up to 500 records, explicit truncation; missing categories suppressed when truncated. No external matching or verification, no amount-dependent rules, no migration.
+
+## V31.6
+POST /api/v1/evidence/ uses dedicated evidence_ingest bearer credentials issued through the existing owner API. Required JSON: transaction_reference, amount_cents, ingestion_id, kind, source_reference, content_sha256. Tenant inferred from credential; shared 60/min key and 300/min org quotas. Identical retry with same credential returns 200; conflicting event or amount returns 409. Machine attribution is separate from human actor; v2 seal includes credential and ingestion ID. No original document, occurred_at, external source authentication or bank integration yet. Migration 0018 required. Credential issuance UI and ingestion load tests remain pending.

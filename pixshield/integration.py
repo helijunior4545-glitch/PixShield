@@ -57,7 +57,7 @@ def credentials(request,org_id,key_id=None):
             days=data.get("expires_in_days",90)
             if type(days) is not int or not 1<=days<=365:
                 raise ValueError("Invalid expiration period")
-            if not isinstance(label,str) or not label.strip() or len(label)>120 or scope not in ("analyze","analyze_basic"):raise ValueError("Invalid label or scope")
+            if not isinstance(label,str) or not label.strip() or len(label)>120 or scope not in ("analyze","analyze_basic","evidence_ingest"):raise ValueError("Invalid label or scope")
         except ValueError as e:return JsonResponse({"error":str(e)},status=400)
         if qs.filter(active=True).count()>=20:return JsonResponse({"error":"Active key limit"},status=409)
         token="ps_"+secrets.token_urlsafe(32)
@@ -85,6 +85,8 @@ def external_analyze(request):
         if key.expires_at is not None and key.expires_at<=now:
             record(key,"credential.expired","medium")
             return JsonResponse({"error":"Invalid credential"},status=401)
+        if key.scope not in ("analyze","analyze_basic"):
+            return JsonResponse({"error":"Forbidden scope"},status=403)
         if not key.window_start or now-key.window_start>=timedelta(minutes=1):
             key.window_start=now;key.window_count=0
         if key.window_count>=60:
