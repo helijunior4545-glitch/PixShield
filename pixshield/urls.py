@@ -8,3 +8,6 @@ urlpatterns += [path("api/session/",tenant.session),path("api/organizations/",te
 
 from .cases import cases
 urlpatterns += [path("api/organizations/<uuid:org_id>/cases/",cases),path("api/organizations/<uuid:org_id>/cases/<uuid:case_id>/",cases)]
+
+from .monitor import monitor, guidance
+urlpatterns += [path("api/organizations/<uuid:org_id>/monitor/",monitor),path("api/organizations/<uuid:org_id>/investigations/<uuid:investigation_id>/guidance/",guidance)]
