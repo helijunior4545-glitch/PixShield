@@ -7,11 +7,14 @@ from urllib.parse import urlsplit
 from .analyzer import analyze
 from .parser import sample
 
-VERSION = "2.0"
+VERSION = "3.0"
 RULES = (
     ("PRESSURE", 20, "Pressão para pagamento imediato", ("urgente", "agora mesmo", "ultimo aviso")),
     ("SECRECY", 25, "Pedido de sigilo", ("nao conte", "nao avise", "mantenha segredo")),
     ("CREDENTIALS", 40, "Solicitação de credenciais", ("envie sua senha", "codigo de autenticacao", "codigo sms")),
+    ("ACCOUNT_CHANGE", 25, "Alteração solicitada de conta", ("nova conta", "nova chave pix", "mudamos a conta")),
+    ("ADVANCE_FEE", 25, "Taxa antecipada para liberação", ("taxa de liberacao", "taxa antecipada", "pague para liberar")),
+    ("REMOTE_ACCESS", 35, "Solicitação de acesso remoto", ("instale o acesso remoto", "compartilhe sua tela", "controle remoto")),
     ("IMPERSONATION", 20, "Alegação de autoridade", ("sou do banco", "central de seguranca", "suporte bancario")),
 )
 
@@ -47,6 +50,9 @@ def investigate(payload="", message="", url="", disabled=()):
             host=parsed.hostname
             if parsed.scheme not in ("http","https") or not host:
                 raise ValueError()
+            if any(part.startswith("xn--") for part in host.lower().split(".")):
+                score+=15
+                findings.append({"code":"PUNYCODE_HOST","source":"url","severity":"warning","message":"Domínio internacionalizado: confira a grafia","points":15})
             if parsed.scheme!="https":
                 score+=15
                 findings.append({"code":"NO_HTTPS","source":"url","severity":"warning","message":"Link sem HTTPS","points":15})

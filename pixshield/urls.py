@@ -26,3 +26,6 @@ urlpatterns += [path("lab/",lab),path("api/lab/",lab_api)]
 
 from .overview import overview
 urlpatterns += [path("overview/",overview)]
+
+from .verification import verification,verify_api
+urlpatterns += [path("verify/",verification),path("api/verify/",verify_api)]
