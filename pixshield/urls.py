@@ -74,3 +74,6 @@ urlpatterns += [path("decisions/",decision_studio)]
 
 from .integration import credentials,external_analyze
 urlpatterns += [path("api/organizations/<uuid:org_id>/credentials/",credentials),path("api/organizations/<uuid:org_id>/credentials/<uuid:key_id>/",credentials),path("api/v1/analyze/",external_analyze)]
+
+from .developer import developer
+urlpatterns += [path("developer/",developer)]

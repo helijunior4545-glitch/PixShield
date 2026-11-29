@@ -27,3 +27,13 @@ class IntegrationTests(TestCase):
         self.assertEqual(self.client.get(f"/api/organizations/{Organization.objects.create(name='B').pk}/credentials/").status_code,404)
     def test_invalid(self):
         self.assertEqual(self.analyze("invalid").status_code,401)
+
+    def test_created_key_org_isolation(self):
+        data=self.issue().json()
+        self.assertEqual(IntegrationKey.objects.get().organization_id,self.a.pk)
+        other=Organization.objects.create(name="Other tenant")
+        other_user=get_user_model().objects.create_user(username="other-integration")
+        Membership.objects.create(organization=other,user=other_user,role="owner")
+        self.client.force_login(other_user)
+        self.assertEqual(self.client.get(f"/api/organizations/{other.pk}/credentials/").json()["keys"],[])
+        self.assertEqual(self.client.delete(self.url+data["id"]+"/").status_code,404)

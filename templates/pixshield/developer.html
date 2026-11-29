@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixShield · Developer Portal</title>
+<link rel="stylesheet" href="{% static 'pixshield/product.css' %}">
+<link rel="stylesheet" href="{% static 'pixshield/command.css' %}">
+<script defer src="{% static 'pixshield/developer.js' %}"></script></head>
+<body class="product-home"><main class="product-shell">
+<nav class="product-nav"><a href="/overview/">PixShield</a><a href="/workspace/">Workspace</a><a href="/decisions/">Decisões</a><a href="/analytics/">Analytics</a></nav>
+<h1>Developer Portal</h1>
+<p>Integrações isoladas por organização. Somente proprietários gerenciam credenciais.</p>
+{% if memberships %}
+<label for="org">Organização</label>
+<select id="org">{% for m in memberships %}<option value="{{ m.organization_id }}">{{ m.organization.name }}</option>{% endfor %}</select>
+<p id="notice" role="status"></p><div id="metrics" class="command-grid"></div>
+<h2>Credenciais</h2>
+<form id="keyForm"><label for="label">Nome da integração</label><input id="label" maxlength="120" required>
+<label for="scope">Escopo</label><select id="scope"><option value="analyze">Análise + watchlist</option><option value="analyze_basic">Somente análise</option></select>
+<button type="submit">Criar chave</button></form>
+<section id="secret" hidden><p>Guarde a chave agora: não será apresentada novamente após sair desta página.</p>
+<input id="secretInput" type="password" readonly autocomplete="off" aria-label="Chave recém-criada">
+<button type="button" id="showKey">Mostrar</button><button type="button" id="copyKey">Copiar</button><button type="button" id="clearKey">Descartar</button></section>
+<div id="keys"></div>
+<h2>Playground de análise sintética</h2>
+<p>Para testar, crie uma chave nesta sessão; os exemplos não representam transações reais.</p>
+<form id="playForm"><label for="message">Mensagem de exemplo</label>
+<textarea id="message" maxlength="4000" required>Pagamento urgente solicitado</textarea>
+<button type="submit">Executar análise</button></form><pre id="result" aria-live="polite"></pre>
+{% else %}
+<p>Faça login como proprietário de uma organização para gerenciar integrações.</p><a href="/workspace/">Acessar workspace</a>
+{% endif %}
+<h2>Referência rápida da API</h2>
+<p>POST <code>/api/v1/analyze/</code> · JSON · Bearer token · 60 requisições/minuto por chave. Use HTTPS.</p>
+<pre>curl -X POST "$PIXSHIELD_URL/api/v1/analyze/" \
+  -H "Authorization: Bearer $PIXSHIELD_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Pagamento urgente solicitado"}'</pre>
+<p>O resultado traz heurísticas, não comprovação de fraude. Nenhuma transferência ou bloqueio é executado.</p>
+</main></body></html>
