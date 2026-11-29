@@ -1,0 +1,2 @@
+# V6 workspace
+Open /workspace/ after migrate and provision a user with createsuperuser. Login, create an organization, save investigations, select evidence, create cases, view relationship graph, update status and inspect monitoring. The existing sandbox remains at /. No new migration. Browser end-to-end validation, member administration, audit history, login throttling and production security review are still pending. Graph is a bounded visualization of shared findings, not a verified fraud network.
