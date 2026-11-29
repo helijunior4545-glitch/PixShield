@@ -88,3 +88,15 @@ class Decision(models.Model):
     actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
     snapshot=models.JSONField()
     created_at=models.DateTimeField(auto_now_add=True)
+
+class IntegrationKey(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    organization=models.ForeignKey(Organization,on_delete=models.CASCADE)
+    label=models.CharField(max_length=120)
+    digest=models.CharField(max_length=64,unique=True)
+    scope=models.CharField(max_length=20,default="analyze")
+    active=models.BooleanField(default=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    window_start=models.DateTimeField(null=True,blank=True)
+    window_count=models.PositiveIntegerField(default=0)
+    total_requests=models.PositiveBigIntegerField(default=0)

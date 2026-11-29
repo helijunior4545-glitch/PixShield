@@ -1,0 +1,67 @@
+import hashlib,secrets
+from datetime import timedelta
+from django.db import transaction
+from django.http import JsonResponse
+from django.utils import timezone
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+from .models import IntegrationKey,Membership,Organization,AuditEvent
+from .tenant import body
+from .intelligence import investigate
+from .threat import enrich
+
+def digest(token):
+    return hashlib.sha256(token.encode("ascii")).hexdigest()
+
+@never_cache
+@require_http_methods(["GET","POST","DELETE"])
+def credentials(request,org_id,key_id=None):
+    if not request.user.is_authenticated:return JsonResponse({"error":"Authentication required"},status=401)
+    m=Membership.objects.filter(organization_id=org_id,user=request.user).first()
+    if not m:return JsonResponse({"error":"Not found"},status=404)
+    if m.role!="owner":return JsonResponse({"error":"Forbidden"},status=403)
+    qs=IntegrationKey.objects.filter(organization_id=org_id)
+    if request.method=="GET":
+        return JsonResponse({"keys":list(qs.order_by("-created_at").values("id","label","scope","active","created_at","total_requests")[:100])})
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=org_id)
+        if request.method=="DELETE" and key_id:
+            key=qs.select_for_update().filter(pk=key_id).first()
+            if not key:return JsonResponse({"error":"Not found"},status=404)
+            key.active=False;key.save(update_fields=["active"])
+            AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.revoke",target=str(key.pk))
+            return JsonResponse({"revoked":True})
+        if request.method!="POST" or key_id:return JsonResponse({"error":"Invalid operation"},status=405)
+        try:
+            data=body(request);label=data.get("label");scope=data.get("scope","analyze")
+            if not isinstance(label,str) or not label.strip() or len(label)>120 or scope not in ("analyze","analyze_basic"):raise ValueError("Invalid label or scope")
+        except ValueError as e:return JsonResponse({"error":str(e)},status=400)
+        if qs.filter(active=True).count()>=20:return JsonResponse({"error":"Active key limit"},status=409)
+        token="ps_"+secrets.token_urlsafe(32)
+        key=qs.create(label=label.strip(),digest=digest(token),scope=scope)
+        AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.create",target=str(key.pk))
+        return JsonResponse({"id":str(key.pk),"token":token,"scope":scope},status=201)
+
+@csrf_exempt
+@never_cache
+@require_http_methods(["POST"])
+def external_analyze(request):
+    auth=request.headers.get("Authorization","")
+    if not auth.startswith("Bearer ps_") or len(auth)!=53 or not auth.isascii():return JsonResponse({"error":"Invalid credential"},status=401)
+    with transaction.atomic():
+        key=IntegrationKey.objects.select_for_update().filter(digest=digest(auth[7:]),active=True).first()
+        if not key:return JsonResponse({"error":"Invalid credential"},status=401)
+        now=timezone.now()
+        if not key.window_start or now-key.window_start>=timedelta(minutes=1):
+            key.window_start=now;key.window_count=0
+        if key.window_count>=60:
+            response=JsonResponse({"error":"Rate limit"},status=429);response["Retry-After"]="60";return response
+        key.window_count+=1;key.total_requests+=1;key.save(update_fields=["window_start","window_count","total_requests"])
+    try:
+        data=body(request)
+        if set(data)-{"payload","message","url"}:raise ValueError("Unknown input")
+        evidence=investigate(data.get("payload",""),data.get("message",""),data.get("url",""))
+        if key.scope=="analyze":evidence=enrich(key.organization_id,data.get("url",""),evidence)
+        return JsonResponse(evidence)
+    except (ValueError,TypeError,UnicodeError) as e:return JsonResponse({"error":str(e)},status=400)
