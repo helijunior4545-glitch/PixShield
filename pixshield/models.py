@@ -67,3 +67,17 @@ class ThreatIndicator(models.Model):
     expires_at=models.DateTimeField()
     class Meta:
         constraints=[models.UniqueConstraint(fields=["organization","domain"],name="unique_org_domain")]
+
+class Incident(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    case=models.OneToOneField(Case,on_delete=models.CASCADE)
+    status=models.CharField(max_length=12,default="open")
+    created_at=models.DateTimeField(auto_now_add=True)
+    closed_at=models.DateTimeField(null=True,blank=True)
+
+class ResponseTask(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    incident=models.ForeignKey(Incident,on_delete=models.CASCADE)
+    title=models.CharField(max_length=160)
+    completed=models.BooleanField(default=False)
+    assignee=models.ForeignKey(settings.AUTH_USER_MODEL,null=True,blank=True,on_delete=models.SET_NULL)

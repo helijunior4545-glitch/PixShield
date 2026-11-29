@@ -1,0 +1,2 @@
+# V23 incident response API
+Create an incident from an existing tenant case, idempotently. Four human-operated response tasks; assign active analysts/owners, mark complete, close only after all tasks complete. Closure is terminal and records a timestamp. Detail includes linked investigation IDs and audit timeline. No automated bank actions, notifications, dedicated UI or historical task field snapshots. Migration 0008 required.
