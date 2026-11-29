@@ -17,3 +17,6 @@ urlpatterns += [path("workspace/",workspace)]
 
 from .audit import audit
 urlpatterns += [path("api/organizations/<uuid:org_id>/audit/",audit)]
+
+from .members import members
+urlpatterns += [path("api/organizations/<uuid:org_id>/members/",members)]

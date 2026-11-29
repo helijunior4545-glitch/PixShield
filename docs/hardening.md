@@ -1,0 +1,2 @@
+# V8 membership administration
+Owner-only membership API and workspace UI manage existing active users as analysts or viewers. Self-removal and owner changes are blocked. Membership changes are audited transactionally. No new migration. Login throttling, dependency scanning and broader browser coverage remain pending.
