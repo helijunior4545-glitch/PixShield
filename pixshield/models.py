@@ -39,3 +39,13 @@ class LoginThrottle(models.Model):
     key=models.CharField(max_length=64,primary_key=True)
     attempts=models.PositiveIntegerField(default=0)
     expires_at=models.DateTimeField()
+
+class Alert(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    investigation=models.OneToOneField(Investigation,on_delete=models.CASCADE)
+    status=models.CharField(max_length=12,default="open")
+    assignee=models.ForeignKey(settings.AUTH_USER_MODEL,null=True,blank=True,on_delete=models.SET_NULL)
+    resolution=models.CharField(max_length=500,blank=True,default="")
+    case=models.ForeignKey(Case,null=True,blank=True,on_delete=models.SET_NULL)
+    created_at=models.DateTimeField(auto_now_add=True)
+    updated_at=models.DateTimeField(auto_now=True)
