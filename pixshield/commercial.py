@@ -7,6 +7,7 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.cache import never_cache
 from .models import Membership, Organization, CommercialTransaction, TransactionEvidence, AuditEvent
 from .tenant import body
+from .evidence_integrity import record_digest, integrity_status
 
 KINDS=("order","payment","delivery","communication","refund","dispute","other")
 
@@ -90,7 +91,7 @@ def evidence(request,org_id,transaction_id):
         digest=data["content_sha256"]
         if kind not in KINDS or not isinstance(digest,str) or not re.fullmatch("[a-f0-9]{64}",digest):
             raise ValueError("Evidência inválida")
-    except (ValueError,RecursionError):
+    except (ValueError,RecursionError,OverflowError):
         return error("Dados inválidos",400)
     with transaction.atomic():
         Organization.objects.select_for_update().get(pk=org_id)
@@ -98,8 +99,10 @@ def evidence(request,org_id,transaction_id):
         if denied is not None:
             return denied
         item=TransactionEvidence.objects.create(commercial_transaction=row,actor=request.user,kind=kind,source_reference=ref,content_sha256=digest,occurred_at=occurred)
+        item.record_sha256=record_digest(item)
+        item.save(update_fields=["record_sha256"])
         AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="evidence.register",target=str(item.pk))
-    return JsonResponse({"id":item.pk,"verification":"unverified"},status=201)
+    return JsonResponse({"id":item.pk,"verification":"unverified","record_sha256":item.record_sha256},status=201)
 
 
 @never_cache
@@ -124,3 +127,19 @@ def timeline(request,org_id,transaction_id):
         "undated":[serialize(i) for i in undated[:500]],"truncated":truncated,
         "missing_categories":None if truncated else [k for k in ("order","payment","delivery") if k not in kinds],
         "conclusion":"inconclusive","disclaimer":"Datas declaradas não são fatos verificados; categorias ausentes não demonstram fraude."})
+
+
+@never_cache
+@require_http_methods(["GET"])
+def integrity(request,org_id,transaction_id,evidence_id):
+    denied=access(request,org_id)
+    if denied is not None:
+        return denied
+    item=TransactionEvidence.objects.select_related("commercial_transaction").filter(
+        pk=evidence_id,commercial_transaction_id=transaction_id,
+        commercial_transaction__organization_id=org_id).first()
+    if item is None:
+        return error("Evidência não encontrada",404)
+    return JsonResponse({"id":item.pk,"integrity":integrity_status(item),
+        "record_sha256":item.record_sha256 or None,"verification":"unverified",
+        "disclaimer":"Hash local não comprova autoria, conteúdo original ou resistência a alteração conjunta do registro e hash."})

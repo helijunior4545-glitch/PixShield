@@ -4,3 +4,6 @@ Goal: reduce avoidable investigation time without weakening security or delaying
 
 ## V31.2
 Evidence accepts optional ISO-8601 occurred_at with explicit timezone, normalized to UTC. Unknown dates remain null. Dates are asserted, not independently verified; future dates and dates before 2000 are rejected. Timeline GET separates dated and undated evidence, returns up to 500 of each, flags truncation, and never issues a legitimacy verdict. Missing categories are informational only and suppressed on truncation. Migration 0016 required. No external provenance or UI yet.
+
+## V31.3
+New evidence records receive a versioned canonical SHA-256 over identifiers, asserted content hash, category, reference, actor and timestamps. Integrity endpoint returns match, mismatch or unsealed. Legacy rows remain unsealed; no retrospective trust is assigned. This is a local consistency check, not a signature, independent timestamp, immutable log or proof of authenticity. A privileged actor who changes both data and digest can defeat it. External anchoring and provenance remain future work. Migration 0017 required. Recovery drill now checks both commercial tables (row counts only).
