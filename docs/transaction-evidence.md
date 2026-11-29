@@ -10,3 +10,6 @@ New evidence records receive a versioned canonical SHA-256 over identifiers, ass
 
 ## V31.4
 GET commercial-transactions/<uuid>/trust/ exposes separate integrity, submitter attribution, source authentication and independent confirmation dimensions. No source is independently authenticated in this release; all records remain declared or integrity_conflict. No amount-dependent trust rules or automatic legitimacy verdict. Counts cover only the first 500 records and truncation is explicit. No migration. The local seal is not independent proof of submitter identity. External authenticated connectors are future work.
+
+## V31.5
+Correlation GET groups asserted evidence within one commercial transaction, excludes integrity mismatches from groups, flags multiple hashes for the same category/reference and selected reversed declared sequences when each category has exactly one dated record. These are review signals, not proof of fraud. No assumption that payment must precede delivery. Up to 500 records, explicit truncation; missing categories suppressed when truncated. No external matching or verification, no amount-dependent rules, no migration.
