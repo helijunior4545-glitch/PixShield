@@ -101,3 +101,8 @@ class IntegrationKey(models.Model):
     window_count=models.PositiveIntegerField(default=0)
     total_requests=models.PositiveBigIntegerField(default=0)
     expires_at=models.DateTimeField(null=True,blank=True)
+
+class OrganizationQuota(models.Model):
+    organization=models.OneToOneField(Organization,on_delete=models.CASCADE,primary_key=True)
+    window_start=models.DateTimeField(null=True,blank=True)
+    window_count=models.PositiveIntegerField(default=0)

@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-from .models import IntegrationKey,Membership,Organization,AuditEvent
+from .models import IntegrationKey,Membership,Organization,AuditEvent,OrganizationQuota
 from .tenant import body
 from .intelligence import investigate
 from .threat import enrich
@@ -69,6 +69,9 @@ def external_analyze(request):
     auth=request.headers.get("Authorization","")
     if not auth.startswith("Bearer ps_") or len(auth)!=53 or not auth.isascii():return JsonResponse({"error":"Invalid credential"},status=401)
     with transaction.atomic():
+        candidate=IntegrationKey.objects.filter(digest=digest(auth[7:]),active=True).values("organization_id").first()
+        if not candidate:return JsonResponse({"error":"Invalid credential"},status=401)
+        Organization.objects.select_for_update().get(pk=candidate["organization_id"])
         key=IntegrationKey.objects.select_for_update().filter(digest=digest(auth[7:]),active=True).first()
         if not key:return JsonResponse({"error":"Invalid credential"},status=401)
         now=timezone.now()
@@ -78,6 +81,13 @@ def external_analyze(request):
             key.window_start=now;key.window_count=0
         if key.window_count>=60:
             response=JsonResponse({"error":"Rate limit"},status=429);response["Retry-After"]="60";return response
+        quota,_=OrganizationQuota.objects.get_or_create(organization_id=key.organization_id)
+        if not quota.window_start or now-quota.window_start>=timedelta(minutes=1):
+            quota.window_start=now;quota.window_count=0
+        if quota.window_count>=300:
+            response=JsonResponse({"error":"Organization rate limit"},status=429);response["Retry-After"]="60";return response
+        quota.window_count+=1
+        quota.save(update_fields=["window_start","window_count"])
         key.window_count+=1;key.total_requests+=1;key.save(update_fields=["window_start","window_count","total_requests"])
     try:
         data=body(request)
