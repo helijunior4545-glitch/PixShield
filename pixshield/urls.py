@@ -41,3 +41,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/alerts/",alerts),path("api
 
 from .soc import soc,assignees
 urlpatterns += [path("soc/",soc),path("api/organizations/<uuid:org_id>/assignees/",assignees)]
+
+from .policy import policy
+urlpatterns += [path("api/organizations/<uuid:org_id>/policy/",policy)]

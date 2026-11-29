@@ -49,3 +49,10 @@ class Alert(models.Model):
     case=models.ForeignKey(Case,null=True,blank=True,on_delete=models.SET_NULL)
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
+
+class AutomationPolicy(models.Model):
+    organization=models.OneToOneField(Organization,on_delete=models.CASCADE,primary_key=True)
+    enabled=models.BooleanField(default=False)
+    threshold=models.PositiveSmallIntegerField(default=65)
+    escalate=models.BooleanField(default=False)
+    sla_hours=models.PositiveSmallIntegerField(default=24)

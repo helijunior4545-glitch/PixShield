@@ -7,6 +7,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import Organization, Membership, Investigation, AuditEvent
 from .intelligence import investigate
 from .throttle import reserve
+from .policy import apply_policy
 
 def body(request):
     if request.content_type!="application/json" or len(request.body)>32768:
@@ -76,6 +77,8 @@ def investigations(request,org_id):
     except (ValueError,UnicodeError) as e:
         return JsonResponse({"error":str(e)},status=400)
     with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=org_id)
         row=Investigation.objects.create(organization_id=org_id,creator=request.user,evidence=evidence)
         AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="investigation.create",target=str(row.pk))
+        apply_policy(row,request.user)
     return JsonResponse({"id":str(row.id),"evidence":evidence},status=201)
