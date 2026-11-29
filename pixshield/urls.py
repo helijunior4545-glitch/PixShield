@@ -62,3 +62,6 @@ urlpatterns += [path("analytics/",analytics_page),path("api/organizations/<uuid:
 
 from .incidents import incidents
 urlpatterns += [path("api/organizations/<uuid:org_id>/incidents/",incidents),path("api/organizations/<uuid:org_id>/incidents/<uuid:incident_id>/",incidents)]
+
+from .incident_studio import studio as incident_studio
+urlpatterns += [path("incidents/",incident_studio)]
