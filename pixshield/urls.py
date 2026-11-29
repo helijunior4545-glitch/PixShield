@@ -89,3 +89,6 @@ urlpatterns += [path('health/live/',live),path('health/ready/',ready),path('oper
 
 from .health_history import history
 urlpatterns += [path('api/operations/history/',history)]
+
+from .commercial import commercial_transactions,evidence as commercial_evidence
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/",commercial_transactions),path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/evidence/",commercial_evidence)]

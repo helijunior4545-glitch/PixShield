@@ -121,3 +121,22 @@ class HealthSample(models.Model):
     observed_at=models.DateTimeField(db_index=True)
     healthy=models.BooleanField()
     latency_ms=models.FloatField()
+
+
+class CommercialTransaction(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    organization=models.ForeignKey(Organization,on_delete=models.CASCADE)
+    reference=models.CharField(max_length=120)
+    amount_cents=models.PositiveBigIntegerField()
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["organization","reference"],name="unique_commercial_reference")]
+
+class TransactionEvidence(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    commercial_transaction=models.ForeignKey(CommercialTransaction,on_delete=models.CASCADE)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    kind=models.CharField(max_length=24)
+    source_reference=models.CharField(max_length=160)
+    content_sha256=models.CharField(max_length=64)
+    created_at=models.DateTimeField(auto_now_add=True)

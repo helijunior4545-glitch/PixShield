@@ -1,0 +1,89 @@
+import re
+from django.db import transaction
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+from django.views.decorators.cache import never_cache
+from .models import Membership, Organization, CommercialTransaction, TransactionEvidence, AuditEvent
+from .tenant import body
+
+KINDS=("order","payment","delivery","communication","refund","dispute","other")
+
+def error(message,status):
+    return JsonResponse({"error":message},status=status)
+
+def access(request,org_id):
+    if not request.user.is_authenticated:
+        return error("Autenticação obrigatória",401)
+    member=Membership.objects.filter(user=request.user,organization_id=org_id).first()
+    if member is None:
+        return error("Organização não encontrada",404)
+    if request.method=="POST" and member.role not in ("owner","analyst"):
+        return error("Sem permissão",403)
+
+def identifier(value,limit):
+    if not isinstance(value,str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,%d}" % limit,value):
+        raise ValueError("Referência inválida")
+    return value
+
+@never_cache
+@require_http_methods(["GET","POST"])
+def commercial_transactions(request,org_id):
+    denied=access(request,org_id)
+    if denied is not None:
+        return denied
+    if request.method=="GET":
+        rows=CommercialTransaction.objects.filter(organization_id=org_id).order_by("-created_at","id")[:100]
+        return JsonResponse({"transactions":list(rows.values("id","reference","amount_cents","created_at"))})
+    try:
+        data=body(request)
+        if set(data)!={"reference","amount_cents"}:
+            raise ValueError("Campos inválidos")
+        ref=identifier(data["reference"],120)
+        amount=data["amount_cents"]
+        if type(amount) is not int or not 1<=amount<=9223372036854775807:
+            raise ValueError("Valor inválido")
+    except (ValueError,RecursionError):
+        return error("Dados inválidos",400)
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=org_id)
+        denied=access(request,org_id)
+        if denied is not None:
+            return denied
+        row,created=CommercialTransaction.objects.get_or_create(organization_id=org_id,reference=ref,defaults={"amount_cents":amount})
+        if not created and row.amount_cents!=amount:
+            return error("Referência já utilizada com outro valor",409)
+        if created:
+            AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="commercial.create",target=str(row.pk))
+    return JsonResponse({"id":row.pk,"reference":row.reference,"amount_cents":row.amount_cents},status=201 if created else 200)
+
+@never_cache
+@require_http_methods(["GET","POST"])
+def evidence(request,org_id,transaction_id):
+    denied=access(request,org_id)
+    if denied is not None:
+        return denied
+    row=CommercialTransaction.objects.filter(organization_id=org_id,pk=transaction_id).first()
+    if row is None:
+        return error("Transação não encontrada",404)
+    if request.method=="GET":
+        rows=TransactionEvidence.objects.filter(commercial_transaction=row).order_by("created_at","id")[:100]
+        return JsonResponse({"evidence":list(rows.values("id","kind","source_reference","content_sha256","created_at")),"verification":"unverified"})
+    try:
+        data=body(request)
+        if set(data)!={"kind","source_reference","content_sha256"}:
+            raise ValueError("Campos inválidos")
+        kind=data["kind"]
+        ref=identifier(data["source_reference"],160)
+        digest=data["content_sha256"]
+        if kind not in KINDS or not isinstance(digest,str) or not re.fullmatch("[a-f0-9]{64}",digest):
+            raise ValueError("Evidência inválida")
+    except (ValueError,RecursionError):
+        return error("Dados inválidos",400)
+    with transaction.atomic():
+        Organization.objects.select_for_update().get(pk=org_id)
+        denied=access(request,org_id)
+        if denied is not None:
+            return denied
+        item=TransactionEvidence.objects.create(commercial_transaction=row,actor=request.user,kind=kind,source_reference=ref,content_sha256=digest)
+        AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="evidence.register",target=str(item.pk))
+    return JsonResponse({"id":item.pk,"verification":"unverified"},status=201)

@@ -54,3 +54,7 @@ MIT.
 ## V30 operational release candidate
 
 See [release gates and deployment runbook](docs/release-v30.md), [operations](docs/operations.md) and [recovery](docs/recovery.md). Release status depends on the full CI result; this is not production certification.
+
+## V31 — Financial investigation intelligence
+
+PixShield is evolving toward faster, impartial commercial transaction investigations without reducing security or interfering with payment settlement. See [transaction evidence foundation](docs/transaction-evidence.md). Evidence assertions are not proof of legitimacy; institutional decisions remain independent.
