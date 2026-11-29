@@ -68,3 +68,6 @@ urlpatterns += [path("incidents/",incident_studio)]
 
 from .decision import decisions as decision_records
 urlpatterns += [path("api/organizations/<uuid:org_id>/decision-records/",decision_records)]
+
+from .decision_studio import studio as decision_studio
+urlpatterns += [path("decisions/",decision_studio)]
