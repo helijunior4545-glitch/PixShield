@@ -77,3 +77,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/credentials/",credentials)
 
 from .developer import developer
 urlpatterns += [path("developer/",developer)]
+
+from .security_events import events
+urlpatterns += [path("api/organizations/<uuid:org_id>/security-events/",events)]

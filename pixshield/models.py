@@ -106,3 +106,13 @@ class OrganizationQuota(models.Model):
     organization=models.OneToOneField(Organization,on_delete=models.CASCADE,primary_key=True)
     window_start=models.DateTimeField(null=True,blank=True)
     window_count=models.PositiveIntegerField(default=0)
+
+class SecurityEvent(models.Model):
+    organization=models.ForeignKey(Organization,on_delete=models.CASCADE)
+    credential_id=models.UUIDField()
+    kind=models.CharField(max_length=40)
+    severity=models.CharField(max_length=12)
+    bucket=models.DateTimeField()
+    count=models.PositiveBigIntegerField(default=1)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["organization","credential_id","kind","bucket"],name="unique_security_event_bucket")]

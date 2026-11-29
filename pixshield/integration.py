@@ -10,6 +10,7 @@ from .models import IntegrationKey,Membership,Organization,AuditEvent,Organizati
 from .tenant import body
 from .intelligence import investigate
 from .threat import enrich
+from .security_events import record
 
 def digest(token):
     return hashlib.sha256(token.encode("ascii")).hexdigest()
@@ -29,6 +30,7 @@ def credentials(request,org_id,key_id=None):
         if request.method=="DELETE" and key_id:
             key=qs.select_for_update().filter(pk=key_id).first()
             if not key:return JsonResponse({"error":"Not found"},status=404)
+            record(key,"credential.revoked","info")
             key.active=False;key.save(update_fields=["active"])
             AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.revoke",target=str(key.pk))
             return JsonResponse({"revoked":True})
@@ -43,6 +45,7 @@ def credentials(request,org_id,key_id=None):
                     raise ValueError("Invalid rotation input")
             except ValueError as e:return JsonResponse({"error":str(e)},status=400)
             token="ps_"+secrets.token_urlsafe(32)
+            record(key,"credential.rotated","info")
             key.digest=digest(token)
             key.expires_at=timezone.now()+timedelta(days=days)
             key.save(update_fields=["digest","expires_at"])
@@ -59,6 +62,7 @@ def credentials(request,org_id,key_id=None):
         if qs.filter(active=True).count()>=20:return JsonResponse({"error":"Active key limit"},status=409)
         token="ps_"+secrets.token_urlsafe(32)
         key=qs.create(organization_id=org_id,label=label.strip(),digest=digest(token),scope=scope,expires_at=timezone.now()+timedelta(days=days))
+        record(key,"credential.issued","info")
         AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.create",target=str(key.pk))
         return JsonResponse({"id":str(key.pk),"token":token,"scope":scope,"expires_at":key.expires_at.isoformat()},status=201)
 
@@ -69,22 +73,28 @@ def external_analyze(request):
     auth=request.headers.get("Authorization","")
     if not auth.startswith("Bearer ps_") or len(auth)!=53 or not auth.isascii():return JsonResponse({"error":"Invalid credential"},status=401)
     with transaction.atomic():
-        candidate=IntegrationKey.objects.filter(digest=digest(auth[7:]),active=True).values("organization_id").first()
+        candidate=IntegrationKey.objects.filter(digest=digest(auth[7:])).values("organization_id").first()
         if not candidate:return JsonResponse({"error":"Invalid credential"},status=401)
         Organization.objects.select_for_update().get(pk=candidate["organization_id"])
         key=IntegrationKey.objects.select_for_update().filter(digest=digest(auth[7:]),active=True).first()
         if not key:return JsonResponse({"error":"Invalid credential"},status=401)
+        if not key.active:
+            record(key,"credential.revoked_attempt","high")
+            return JsonResponse({"error":"Invalid credential"},status=401)
         now=timezone.now()
         if key.expires_at is not None and key.expires_at<=now:
+            record(key,"credential.expired","medium")
             return JsonResponse({"error":"Invalid credential"},status=401)
         if not key.window_start or now-key.window_start>=timedelta(minutes=1):
             key.window_start=now;key.window_count=0
         if key.window_count>=60:
+            record(key,"quota.credential","medium")
             response=JsonResponse({"error":"Rate limit"},status=429);response["Retry-After"]="60";return response
         quota,_=OrganizationQuota.objects.get_or_create(organization_id=key.organization_id)
         if not quota.window_start or now-quota.window_start>=timedelta(minutes=1):
             quota.window_start=now;quota.window_count=0
         if quota.window_count>=300:
+            record(key,"quota.organization","high")
             response=JsonResponse({"error":"Organization rate limit"},status=429);response["Retry-After"]="60";return response
         quota.window_count+=1
         quota.save(update_fields=["window_start","window_count"])
