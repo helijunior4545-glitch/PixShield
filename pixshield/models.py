@@ -19,3 +19,11 @@ class Investigation(models.Model):
     creator=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
     evidence=models.JSONField()
     created_at=models.DateTimeField(auto_now_add=True)
+
+class Case(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    organization=models.ForeignKey(Organization,on_delete=models.CASCADE)
+    title=models.CharField(max_length=160)
+    status=models.CharField(max_length=12,default="open")
+    investigations=models.ManyToManyField(Investigation,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)

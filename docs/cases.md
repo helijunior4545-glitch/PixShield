@@ -1,0 +1,2 @@
+# V4 Case Management API
+Authenticated tenant members can list cases and inspect a graph of investigations and shared rule findings. Owners and analysts can create cases and update status or replace linked investigations. Viewer access is read-only. All links are checked against the tenant. Graph links represent shared rule codes, not verified fraud networks. Maximum 100 investigations per case update and graph response. UI visualization and audit history are pending. Apply migrations before deployment.

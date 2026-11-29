@@ -5,3 +5,6 @@ urlpatterns = [path("",studio),path("inspector/",home),path("api/analyze/",analy
 
 from . import tenant
 urlpatterns += [path("api/session/",tenant.session),path("api/organizations/",tenant.organizations),path("api/organizations/<uuid:org_id>/investigations/",tenant.investigations)]
+
+from .cases import cases
+urlpatterns += [path("api/organizations/<uuid:org_id>/cases/",cases),path("api/organizations/<uuid:org_id>/cases/<uuid:case_id>/",cases)]
