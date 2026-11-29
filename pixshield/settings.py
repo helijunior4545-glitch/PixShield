@@ -28,4 +28,4 @@ MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.csrf.CsrfViewMiddleware")+
 DATABASES={"default":{"ENGINE":"django.db.backends.sqlite3","NAME":BASE_DIR/"db.sqlite3"}}
 if os.getenv("DATABASE_URL"):
     import dj_database_url
-    DATABASES["default"]=dj_database_url.parse(os.environ["DATABASE_URL"],conn_max_age=60)
+    DATABASES["default"]=dj_database_url.parse(os.environ["DATABASE_URL"],conn_max_age=int(os.getenv("DJANGO_DB_CONN_MAX_AGE","0")),conn_health_checks=True)

@@ -13,3 +13,6 @@ Developer Portal supports expiry on issuance and rotation (1–365 days), immedi
 
 ## V30.5
 CI loopback-only HTTP benchmark: 100 readiness requests, 240 authenticated synthetic analyses, then 30 requests testing the remaining per-key quota. Reports p50/p95/p99/max and throughput; status counts are gates, latency is informational on shared runners. Fixed-window boundary assumes batches complete within one minute. Not production capacity or sustained load evidence. Rotation browser smoke now waits for new token visibility before reading it.
+
+## V30.6.1
+CI uses the same two synchronous Gunicorn workers as the Docker image. PostgreSQL connection lifetime defaults to zero (close at request end); DJANGO_DB_CONN_MAX_AGE can override it after sizing the connection budget. Load test retains all 370 requests and original client concurrency. Samples pg_stat_activity every 50ms; observed peak is not an exact maximum. No database connection limit increase. Production performance remains unverified.

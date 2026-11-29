@@ -42,6 +42,21 @@ if __name__=="__main__":
     from pixshield.models import Organization,IntegrationKey
     from pixshield.integration import digest
     import secrets
+    from django.db import connection, close_old_connections
+    import threading
+    stop=threading.Event()
+    observations=[]
+    def observe():
+        try:
+            while not stop.is_set():
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database()")
+                    observations.append(cursor.fetchone()[0])
+                stop.wait(.05)
+        finally:
+            connection.close()
+    monitor=threading.Thread(target=observe,daemon=True)
+    monitor.start()
     org=Organization.objects.create(name="CI synthetic load")
     try:
         tokens=["ps_"+secrets.token_urlsafe(32) for _ in range(6)]
@@ -51,4 +66,8 @@ if __name__=="__main__":
         assert batch("analysis",[("/api/v1/analyze/",token) for token in tokens for _ in range(40)],12)=={"200":240}
         assert batch("quota",[("/api/v1/analyze/",tokens[0])]*30,8)=={"200":20,"429":10}
     finally:
+        stop.set()
+        monitor.join(timeout=10)
         org.delete()
+        print("DB_CONNECTION_RESULT "+json.dumps({"samples":len(observations),"observed_peak":max(observations,default=None)}),flush=True)
+        assert observations, "No database connection observations"
