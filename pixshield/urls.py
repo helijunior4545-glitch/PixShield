@@ -50,3 +50,6 @@ urlpatterns += [path("automation/",automation),path("api/organizations/<uuid:org
 
 from .threat import indicators
 urlpatterns += [path("api/organizations/<uuid:org_id>/indicators/",indicators),path("api/organizations/<uuid:org_id>/indicators/<uuid:indicator_id>/",indicators)]
+
+from .watchlist import watchlist,bulk
+urlpatterns += [path("watchlist/",watchlist),path("api/organizations/<uuid:org_id>/indicator-import/",bulk)]
