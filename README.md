@@ -1,15 +1,52 @@
 # PixShield
 
-**Verifique a estrutura de uma cobrança Pix antes de pagar.**
+**Antes de pagar, entenda o risco.**
 
-Projeto open source para o Hack Brasil 2026, trilha de Cibersegurança.
+PixShield é um laboratório de segurança Pix para o **Hack Brasil 2026 — Cibersegurança**. Analisa o formato TLV/EMV de um Pix Copia e Cola, valida o CRC16 e explica os sinais de risco técnico.
 
-O PixShield verifica a estrutura e o CRC16 de códigos Pix, com relatórios explicáveis. Não faz transferências nem consulta dados bancários. Um código estruturalmente válido não garante a legitimidade do beneficiário.
+**Limite essencial:** CRC válido não prova que o recebedor seja legítimo. Os escores descrevem anomalias estruturais, não probabilidades de fraude. O protótipo não executa pagamentos nem consulta bases bancárias.
 
-## Estado
+## Rodar localmente
 
-MVP em desenvolvimento.
+Requer Python 3.11+.
 
-## Segurança
+```bash
+git clone https://github.com/helijunior4545-glitch/PixShield.git
+cd PixShield
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py test
+python manage.py runserver
+```
 
-Use somente códigos sintéticos nos testes. Não insira senhas, credenciais ou informações sigilosas.
+Abra http://127.0.0.1:8000 e use **Carregar exemplo sintético**.
+
+## API
+
+`POST /api/analyze/` com `{"payload":"000201..."}`, retornando `status`, `score`, `findings`, `details` e `disclaimer`. O servidor não persiste o conteúdo recebido.
+
+## Componentes
+
+- `pixshield/parser.py`: leitura TLV por comprimento em bytes e CRC16/CCITT-FALSE.
+- `pixshield/analyzer.py`: regras auditáveis e alertas.
+- `pixshield/views.py`: interface e API.
+- `pixshield/tests.py`: testes automatizados.
+- `Dockerfile`: deploy com Gunicorn e WhiteNoise.
+
+## Deploy
+
+Para produção, defina `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` (forte), `DJANGO_ALLOWED_HOSTS` e `DJANGO_CSRF_TRUSTED_ORIGINS` com sua origem HTTPS. Configure HTTPS no proxy e inicie o container na porta 8000.
+
+## Checklist
+
+- [x] Repositório público
+- [x] Código do MVP, testes e Dockerfile
+- [ ] Testes confirmados no CI
+- [ ] Demo hospedada
+- [ ] Vídeo demonstrativo de até 3 minutos
+- [ ] Submissão ao Hack Brasil
+
+## Licença
+
+MIT.
