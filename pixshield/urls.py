@@ -56,3 +56,6 @@ urlpatterns += [path("watchlist/",watchlist),path("api/organizations/<uuid:org_i
 
 from .network import network,network_page
 urlpatterns += [path("network/",network_page),path("api/organizations/<uuid:org_id>/network/",network)]
+
+from .analytics import analytics,analytics_page
+urlpatterns += [path("analytics/",analytics_page),path("api/organizations/<uuid:org_id>/analytics/",analytics)]
