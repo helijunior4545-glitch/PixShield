@@ -83,3 +83,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/security-events/",events)]
 
 from .security_center import security_center
 urlpatterns += [path("security/",security_center)]
+
+from .health import live,ready,operations
+urlpatterns += [path('health/live/',live),path('health/ready/',ready),path('operations/',operations)]
