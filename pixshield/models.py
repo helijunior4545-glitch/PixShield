@@ -34,3 +34,8 @@ class AuditEvent(models.Model):
     action=models.CharField(max_length=40)
     target=models.CharField(max_length=64)
     created_at=models.DateTimeField(auto_now_add=True)
+
+class LoginThrottle(models.Model):
+    key=models.CharField(max_length=64,primary_key=True)
+    attempts=models.PositiveIntegerField(default=0)
+    expires_at=models.DateTimeField()

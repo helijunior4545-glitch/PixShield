@@ -6,6 +6,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import Organization, Membership, Investigation, AuditEvent
 from .intelligence import investigate
+from .throttle import reserve
 
 def body(request):
     if request.content_type!="application/json" or len(request.body)>32768:
@@ -23,6 +24,12 @@ def session(request):
             data=body(request)
             if not all(isinstance(data.get(k),str) for k in ("username","password")):
                 raise ValueError("Credenciais inválidas")
+            if len(data["username"])>150 or len(data["password"])>1024:
+                raise ValueError("Credenciais inválidas")
+            if not reserve(data["username"],request.META.get("REMOTE_ADDR","")):
+                response=JsonResponse({"error":"Muitas tentativas. Tente novamente mais tarde."},status=429)
+                response["Retry-After"]="600"
+                return response
             user=authenticate(request,username=data["username"],password=data["password"])
         except ValueError:
             return JsonResponse({"error":"Credenciais inválidas"},status=400)
