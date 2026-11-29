@@ -140,3 +140,4 @@ class TransactionEvidence(models.Model):
     source_reference=models.CharField(max_length=160)
     content_sha256=models.CharField(max_length=64)
     created_at=models.DateTimeField(auto_now_add=True)
+    occurred_at=models.DateTimeField(null=True,blank=True)

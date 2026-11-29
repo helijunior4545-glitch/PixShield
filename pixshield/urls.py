@@ -92,3 +92,6 @@ urlpatterns += [path('api/operations/history/',history)]
 
 from .commercial import commercial_transactions,evidence as commercial_evidence
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/",commercial_transactions),path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/evidence/",commercial_evidence)]
+
+from .commercial import timeline
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/timeline/",timeline)]
