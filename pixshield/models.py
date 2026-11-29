@@ -116,3 +116,8 @@ class SecurityEvent(models.Model):
     count=models.PositiveBigIntegerField(default=1)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["organization","credential_id","kind","bucket"],name="unique_security_event_bucket")]
+
+class HealthSample(models.Model):
+    observed_at=models.DateTimeField(db_index=True)
+    healthy=models.BooleanField()
+    latency_ms=models.FloatField()

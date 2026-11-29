@@ -86,3 +86,6 @@ urlpatterns += [path("security/",security_center)]
 
 from .health import live,ready,operations
 urlpatterns += [path('health/live/',live),path('health/ready/',ready),path('operations/',operations)]
+
+from .health_history import history
+urlpatterns += [path('api/operations/history/',history)]

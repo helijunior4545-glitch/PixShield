@@ -32,4 +32,5 @@ def operations(request):
     if not request.user.is_authenticated or not request.user.is_staff:
         return JsonResponse({"error":"Forbidden"},status=403)
     healthy,latency=database_probe()
-    return render(request,"pixshield/operations.html",{"healthy":healthy,"latency":latency},status=200 if healthy else 503)
+    from .health_history import history_summary
+    return render(request,"pixshield/operations.html",{"healthy":healthy,"latency":latency,"history":history_summary() if healthy else None},status=200 if healthy else 503)
