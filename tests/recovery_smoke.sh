@@ -4,6 +4,7 @@ set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true && "${DATABASE_URL:-}" == "postgresql://pixshield:ci-only@localhost:5432/pixshield" ]] || { echo "CI database required"; exit 1; }
 [[ "${PG_CONTAINER:-}" =~ ^[a-f0-9]{12,64}$ ]] || { echo "CI service container required"; exit 1; }
 pg(){ docker exec -i -e PGPASSWORD=ci-only "$PG_CONTAINER" "$@"; }
+python manage.py shell -c 'from django.contrib.auth import get_user_model; from pixshield.models import Organization,CommercialTransaction,TransactionEvidence; from pixshield.evidence_integrity import record_digest; u=get_user_model().objects.get(username="ci-owner"); o=Organization.objects.create(name="Recovery evidence fixture"); t=CommercialTransaction.objects.create(organization=o,reference="recovery-fixture",amount_cents=100); e=TransactionEvidence.objects.create(commercial_transaction=t,actor=u,kind="payment",source_reference="fixture",content_sha256="a"*64); e.record_sha256=record_digest(e); e.save(update_fields=["record_sha256"])'
 pg pg_dump --version
 pg pg_restore --version
 tmp=$(mktemp -d)
@@ -26,4 +27,5 @@ for table in django_migrations auth_user pixshield_organization pixshield_invest
 done
 DATABASE_URL="postgresql://pixshield:ci-only@localhost:5432/$target" python manage.py migrate --check
 DATABASE_URL="postgresql://pixshield:ci-only@localhost:5432/$target" python manage.py check
+DATABASE_URL="postgresql://pixshield:ci-only@localhost:5432/$target" python manage.py shell -c 'from pixshield.models import TransactionEvidence; from pixshield.evidence_integrity import integrity_status; e=TransactionEvidence.objects.get(commercial_transaction__reference="recovery-fixture"); assert integrity_status(e)=="match"; print("RECOVERY_EVIDENCE integrity verified")'
 echo "RECOVERY_RESULT restore verified"

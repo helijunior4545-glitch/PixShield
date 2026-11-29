@@ -16,3 +16,6 @@ Correlation GET groups asserted evidence within one commercial transaction, excl
 
 ## V31.6
 POST /api/v1/evidence/ uses dedicated evidence_ingest bearer credentials issued through the existing owner API. Required JSON: transaction_reference, amount_cents, ingestion_id, kind, source_reference, content_sha256. Tenant inferred from credential; shared 60/min key and 300/min org quotas. Identical retry with same credential returns 200; conflicting event or amount returns 409. Machine attribution is separate from human actor; v2 seal includes credential and ingestion ID. No original document, occurred_at, external source authentication or bank integration yet. Migration 0018 required. Credential issuance UI and ingestion load tests remain pending.
+
+## V31.7
+Adversarial tests cover machine attribution, normalized timestamp retries, invalid dates, altered records, credential collisions, forged tenant fields and PostgreSQL parallel retries. Ingestion now accepts optional occurred_at. Recovery drill seeds a commercial evidence fixture and verifies its seal after restore. No migration. Dedicated ingestion throughput benchmark, independent anchoring and source authentication remain outstanding; this is not a production certification.

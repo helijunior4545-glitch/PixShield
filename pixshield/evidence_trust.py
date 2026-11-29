@@ -8,7 +8,7 @@ from .evidence_integrity import integrity_status
 def classify(item):
     integrity=integrity_status(item)
     return {"id":str(item.pk),"kind":item.kind,"integrity":integrity,
-        "origin":"recorded_submitter" if integrity=="match" else "unconfirmed",
+        "origin":("recorded_credential" if item.credential_id else "recorded_submitter") if integrity=="match" else "unconfirmed",
         "source_authentication":"not_verified",
         "independent_confirmation":"not_verified",
         "trust":"integrity_conflict" if integrity=="mismatch" else "declared",

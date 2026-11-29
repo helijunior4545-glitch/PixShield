@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import timedelta, datetime, timezone as utc_timezone
 import re
 from django.db import transaction
 from django.http import JsonResponse
@@ -51,8 +51,20 @@ def ingest(request):
         key.save(update_fields=["window_start","window_count","total_requests"])
         try:
             data=body(request)
-            if set(data)!={"transaction_reference","amount_cents","ingestion_id","kind","source_reference","content_sha256"}:
+            required={"transaction_reference","amount_cents","ingestion_id","kind","source_reference","content_sha256"}
+            if not required<=set(data) or set(data)-required-{"occurred_at"}:
                 raise ValueError()
+            occurred=None
+            if data.get("occurred_at") is not None:
+                value=data["occurred_at"]
+                if not isinstance(value,str) or len(value)>40 or "T" not in value:
+                    raise ValueError()
+                occurred=datetime.fromisoformat(value.replace("Z","+00:00"))
+                if timezone.is_naive(occurred):
+                    raise ValueError()
+                occurred=occurred.astimezone(utc_timezone.utc)
+                if occurred.year<2000 or occurred>now:
+                    raise ValueError()
             ref=identifier(data["transaction_reference"],120)
             event=identifier(data["ingestion_id"],120)
             source=identifier(data["source_reference"],160)
@@ -61,17 +73,17 @@ def ingest(request):
             sha=data["content_sha256"]
             if type(amount) is not int or not 1<=amount<=2**63-1 or kind not in KINDS or not isinstance(sha,str) or not re.fullmatch("[a-f0-9]{64}",sha):
                 raise ValueError()
-        except (ValueError,RecursionError):
+        except (ValueError,RecursionError,OverflowError):
             return error("Invalid input",400)
         row,_=CommercialTransaction.objects.get_or_create(organization_id=key.organization_id,reference=ref,defaults={"amount_cents":amount})
         if row.amount_cents!=amount:
             return error("Transaction amount conflict",409)
         item=TransactionEvidence.objects.filter(commercial_transaction=row,ingestion_id=event).first()
         if item:
-            if item.credential_id!=key.pk or (item.kind,item.source_reference,item.content_sha256)!=(kind,source,sha) or integrity_status(item)!="match":
+            if item.credential_id!=key.pk or (item.kind,item.source_reference,item.content_sha256,item.occurred_at)!=(kind,source,sha,occurred) or integrity_status(item)!="match":
                 return error("Ingestion conflict",409)
             return JsonResponse({"id":item.pk,"transaction_id":row.pk,"verification":"unverified"},status=200)
-        item=TransactionEvidence.objects.create(commercial_transaction=row,credential=key,ingestion_id=event,kind=kind,source_reference=source,content_sha256=sha)
+        item=TransactionEvidence.objects.create(commercial_transaction=row,credential=key,ingestion_id=event,kind=kind,source_reference=source,content_sha256=sha,occurred_at=occurred)
         item.record_sha256=record_digest(item)
         item.save(update_fields=["record_sha256"])
         return JsonResponse({"id":item.pk,"transaction_id":row.pk,"verification":"unverified"},status=201)
