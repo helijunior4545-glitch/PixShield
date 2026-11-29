@@ -2,3 +2,6 @@ from django.urls import path
 from .views import home, analyze_api
 from .studio import studio, studio_api
 urlpatterns = [path("",studio),path("inspector/",home),path("api/analyze/",analyze_api),path("api/studio/",studio_api)]
+
+from . import tenant
+urlpatterns += [path("api/session/",tenant.session),path("api/organizations/",tenant.organizations),path("api/organizations/<uuid:org_id>/investigations/",tenant.investigations)]

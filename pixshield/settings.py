@@ -21,3 +21,11 @@ X_FRAME_OPTIONS = "DENY"
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO","https")
+
+INSTALLED_APPS += ["django.contrib.auth","django.contrib.contenttypes","django.contrib.sessions"]
+MIDDLEWARE.insert(2,"django.contrib.sessions.middleware.SessionMiddleware")
+MIDDLEWARE.insert(MIDDLEWARE.index("django.middleware.csrf.CsrfViewMiddleware")+1,"django.contrib.auth.middleware.AuthenticationMiddleware")
+DATABASES={"default":{"ENGINE":"django.db.backends.sqlite3","NAME":BASE_DIR/"db.sqlite3"}}
+if os.getenv("DATABASE_URL"):
+    import dj_database_url
+    DATABASES["default"]=dj_database_url.parse(os.environ["DATABASE_URL"],conn_max_age=60)
