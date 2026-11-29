@@ -33,4 +33,10 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/workspace/ >/dev/null && break; sleep 1; done
           python tests/browser_smoke.py
           python tests/load_smoke.py
+      - name: Install PostgreSQL 16 client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16
+      - name: Backup and restore drill
+        run: PATH="/usr/lib/postgresql/16/bin:$PATH" bash tests/recovery_smoke.sh
       - run: docker build -t pixshield:ci .
