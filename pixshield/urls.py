@@ -29,3 +29,6 @@ urlpatterns += [path("overview/",overview)]
 
 from .verification import verification,verify_api
 urlpatterns += [path("verify/",verification),path("api/verify/",verify_api)]
+
+from .behavior import behavior
+urlpatterns += [path("api/organizations/<uuid:org_id>/behavior/",behavior)]
