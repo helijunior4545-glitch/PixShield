@@ -32,7 +32,7 @@ async function refresh(){
         rotate.addEventListener("click",async()=>{
           if(busy)return;const n=Number(days.value);if(!Number.isInteger(n)||n<1||n>365){el("notice").textContent="Validade deve ser de 1 a 365 dias";return}
           if(!window.confirm("Rotacionar? O token anterior perderá a validade imediatamente."))return;
-          lock(true);forget();try{const value=await api(url+k.id+"/","POST",{expires_in_days:n});reveal(value);await refresh()}catch(err){el("notice").textContent=err.message}finally{lock(false)}
+          lock(true);forget();el("notice").textContent="Rotacionando…";try{const value=await api(url+k.id+"/","POST",{expires_in_days:n});reveal(value);await refresh()}catch(err){el("notice").textContent=err.message}finally{lock(false)}
         });
         const button=append(item,"button","Revogar");button.type="button";
         button.addEventListener("click",async()=>{

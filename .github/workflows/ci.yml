@@ -32,4 +32,5 @@ jobs:
           trap 'cat /tmp/pixshield.log' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/workspace/ >/dev/null && break; sleep 1; done
           python tests/browser_smoke.py
+          python tests/load_smoke.py
       - run: docker build -t pixshield:ci .

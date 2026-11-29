@@ -10,3 +10,6 @@ Run `python manage.py migrate --noinput`, then schedule `python manage.py sample
 
 ## V30.4
 Developer Portal supports expiry on issuance and rotation (1–365 days), immediate old-token invalidation, and one-time display. Revoked keys cannot rotate. Coordinate rotation with integration clients; no grace period. Browser smoke verifies old token rejected and new token accepted.
+
+## V30.5
+CI loopback-only HTTP benchmark: 100 readiness requests, 240 authenticated synthetic analyses, then 30 requests testing the remaining per-key quota. Reports p50/p95/p99/max and throughput; status counts are gates, latency is informational on shared runners. Fixed-window boundary assumes batches complete within one minute. Not production capacity or sustained load evidence. Rotation browser smoke now waits for new token visibility before reading it.

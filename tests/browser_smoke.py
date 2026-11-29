@@ -40,6 +40,9 @@ with sync_playwright() as p:
     page.once("dialog",lambda dialog: dialog.accept())
     page.get_by_role("button",name="Rotacionar").click()
     expect(page.locator("#notice")).to_have_text("Credenciais carregadas")
+    expect(page.locator("#secret")).to_be_visible()
+    expect(page.locator("#secretInput")).not_to_have_value(old_token)
+    expect(page.locator("#secretInput")).not_to_have_value("")
     new_token=page.locator("#secretInput").input_value()
     assert new_token and new_token!=old_token
     for token,code in [(old_token,401),(new_token,200)]:
