@@ -81,3 +81,12 @@ class EvidenceReuseTests(TestCase):
     def test_revoked(self):
         self.m.delete()
         self.assertEqual(self.client.get(self.url).status_code,404)
+
+    def test_match_response_limit(self):
+        self.item(self.tx)
+        self.item(self.other)
+        self.item(self.other)
+        with patch("pixshield.evidence_reuse.MATCH_LIMIT",1):
+            r=self.result()
+        self.assertTrue(r["truncated"])
+        self.assertEqual(sum(len(s["matches"]) for s in r["review_signals"]),1)

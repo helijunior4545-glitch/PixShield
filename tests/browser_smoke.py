@@ -183,6 +183,35 @@ with sync_playwright() as p:
         timings.append((perf_counter()-started)*1000)
     print("DISPUTE_ANALYSIS_SMOKE requests=20 p95_ms=%.2f max_ms=%.2f"%(sorted(timings)[18],max(timings)))
     print("Dispute workspace integration and fail-closed checks passed")
+    page.goto("http://127.0.0.1:8000/contradiction-workspace/")
+    expect(page.locator("#c-results")).to_be_visible()
+    expect(page.locator("#c-source")).to_contain_text("Declarações de partes divergentes")
+    expect(page.locator("#c-financial")).to_contain_text("10000 centavos")
+    expect(page.locator("#c-summary")).to_contain_text("snapshot")
+    engines=("temporal-review","financial-review","evidence-reuse","source-review","manipulation-review")
+    for engine in engines:
+        pattern="**/commercial-transactions/*/"+engine+"/"
+        page.route(pattern,lambda route:route.fulfill(status=503,body="unavailable"))
+        page.locator("#c-refresh").click()
+        expect(page.locator("#c-status")).to_contain_text("Nenhum resultado parcial")
+        expect(page.locator("#c-results")).to_be_hidden()
+        page.unroute(pattern)
+        page.locator("#c-refresh").click()
+        expect(page.locator("#c-results")).to_be_visible()
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.set_viewport_size({"width":1280,"height":720})
+    for engine in engines:
+        timings=[]
+        for _ in range(20):
+            started=perf_counter()
+            response=page.request.get(endpoint+engine+"/")
+            assert response.status==200
+            assert response.json()["conclusion"]=="inconclusive"
+            timings.append((perf_counter()-started)*1000)
+        print("CONTRADICTION_SMOKE engine=%s requests=20 p95_ms=%.2f max_ms=%.2f"%(engine,sorted(timings)[18],max(timings)))
+    print("Contradiction workspace integration and five fail-closed checks passed")
+
     page.goto("http://127.0.0.1:8000/workspace/")
     expect(page.locator("#private")).to_be_visible()
     page.locator("#logout").click()

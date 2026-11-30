@@ -75,3 +75,20 @@ class CorroborationTests(TestCase):
         self.assertEqual(self.client.get(self.url).status_code,404)
     def test_cache(self):
         self.assertIn("no-store",self.client.get(self.url)["Cache-Control"])
+
+    def test_source_review_real_signatures(self):
+        row,private=self.add()
+        self.add(private=private)
+        self.add("contradict",private,row.key)
+        url=f"/api/organizations/{self.org.pk}/commercial-transactions/{self.tx.pk}/source-review/"
+        r=self.client.get(url)
+        self.assertEqual(r.status_code,200)
+        self.assertEqual({s["code"] for s in r.json()["review_signals"]},{"signed_position_conflict","same_key_position_conflict","shared_key_review"})
+        self.assertFalse(r.json()["independence_verified"])
+    def test_source_review_invalid_signature(self):
+        row,_=self.add()
+        EvidenceAttestation.objects.filter(pk=row.pk).update(signature="00"*64)
+        url=f"/api/organizations/{self.org.pk}/commercial-transactions/{self.tx.pk}/source-review/"
+        r=self.client.get(url).json()
+        self.assertEqual(r["review_signals"][0]["code"],"excluded_attestation_review")
+        self.assertEqual(r["attestation_summaries"][0]["valid_key_groups"],0)

@@ -37,3 +37,6 @@ Manipulation review distinguishes record digest mismatch, malformed declared con
 
 ## V35.6
 Read-only contradiction workspace at /contradiction-workspace/ combines five scoped API reads with schema/transaction checks, generation guard and fail-closed rendering. No atomic snapshot, no summed risk score. Exact safe integer cents displayed without division. Dedicated browser/adversarial and load tests deferred to V35.7. No migration.
+
+## V35.7
+Cap cross-transaction reuse response at 1000 matches with explicit truncation. Add real Ed25519 source-review integration tests and browser checks for all five endpoint failures, mobile overflow and 20 sequential authenticated requests per engine. Synthetic small-fixture timings are not enterprise load certification. Database indexes, atomic snapshots and repeated controlled concurrent benchmarks remain pending.

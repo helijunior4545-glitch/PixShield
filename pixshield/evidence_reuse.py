@@ -8,6 +8,7 @@ from .models import CommercialTransaction,TransactionEvidence
 from .evidence_integrity import integrity_status
 
 LIMIT=500
+MATCH_LIMIT=1000
 
 @never_cache
 @require_GET
@@ -32,6 +33,8 @@ def reuse(request,org_id,transaction_id):
         by_hash[i.content_sha256].append(i)
         by_ref[(i.kind,i.source_reference)].append(i)
     signals=[]
+    remaining=MATCH_LIMIT
+    match_truncated=False
     for i in valid:
         matches={}
         for code,rows in (("same_content_digest",by_hash[i.content_sha256]),("same_kind_reference",by_ref[(i.kind,i.source_reference)])):
@@ -41,8 +44,12 @@ def reuse(request,org_id,transaction_id):
                     matches[key]={"evidence_id":key,"transaction_id":str(other.commercial_transaction_id),"match_types":[]}
                 matches[key]["match_types"].append(code)
         if matches:
-            signals.append({"evidence_id":str(i.pk),"matches":list(matches.values())})
+            if len(matches)>remaining:match_truncated=True
+            selected=list(matches.values())[:remaining]
+            if selected:signals.append({"evidence_id":str(i.pk),"matches":selected})
+            remaining-=len(selected)
+            if match_truncated:break
     return JsonResponse({"schema":"pixshield.evidence.reuse.v1","transaction_id":str(tx.pk),"review_signals":signals,
-        "excluded_ids":excluded,"truncated":len(local)>LIMIT or len(candidates)>LIMIT,
+        "excluded_ids":excluded,"truncated":len(local)>LIMIT or len(candidates)>LIMIT or match_truncated,"match_limit":MATCH_LIMIT,
         "scope":"same_organization_other_transactions","conclusion":"inconclusive","funds_action":"none",
         "disclaimer":"Matching declared digests or references may reflect legitimate shared documents. Seals do not authenticate original content or prove fraud."})
