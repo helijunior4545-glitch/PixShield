@@ -234,3 +234,15 @@ class DisputeWorkflow(models.Model):
     actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
     tasks=models.JSONField(default=dict)
     created_at=models.DateTimeField(auto_now_add=True)
+
+
+class DossierSnapshot(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    dispute=models.ForeignKey(FinancialDispute,on_delete=models.PROTECT)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    version=models.PositiveIntegerField()
+    payload=models.JSONField()
+    sha256=models.CharField(max_length=64)
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["dispute","version"],name="unique_dossier_version")]

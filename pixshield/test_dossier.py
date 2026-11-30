@@ -73,3 +73,39 @@ class DossierTests(TestCase):
             d=self.client.get(self.url).json()
         self.assertTrue(d["coverage"]["truncated"])
         self.assertTrue(d["coverage"]["contradiction_plan_included"])
+
+    def capture(self):
+        return self.client.post(self.url+"snapshots/",{"action":"capture"},content_type="application/json")
+    def test_snapshot_history(self):
+        a=self.capture()
+        self.assertEqual(a.status_code,201)
+        self.d.amount_cents=200
+        self.d.save(update_fields=["amount_cents"])
+        b=self.capture().json()
+        self.assertEqual(b["version"],2)
+        old=self.client.get(self.url+"snapshots/"+a.json()["id"]+"/").json()
+        self.assertEqual(old["payload"]["claim"]["amount_cents"],"100")
+        self.assertEqual(b["payload"]["claim"]["amount_cents"],"200")
+    def test_snapshot_tamper(self):
+        from .models import DossierSnapshot
+        a=self.capture().json()
+        DossierSnapshot.objects.filter(pk=a["id"]).update(payload={})
+        r=self.client.get(self.url+"snapshots/"+a["id"]+"/")
+        self.assertEqual(r.status_code,409)
+        self.assertNotIn("payload",r.json())
+    def test_snapshot_precision(self):
+        self.tx.amount_cents=9007199254740993
+        self.tx.save(update_fields=["amount_cents"])
+        a=self.capture().json()
+        self.assertEqual(a["payload"]["analysis"]["reconciliation"]["order_amount_cents"],"9007199254740993")
+    def test_snapshot_revocation(self):
+        a=self.capture().json()
+        self.m.delete()
+        self.assertEqual(self.client.get(self.url+"snapshots/"+a["id"]+"/").status_code,404)
+    def test_snapshot_read_only_detail(self):
+        a=self.capture().json()
+        self.assertEqual(self.client.post(self.url+"snapshots/"+a["id"]+"/",{}).status_code,405)
+    def test_snapshot_list(self):
+        self.capture()
+        self.capture()
+        self.assertEqual([x["version"] for x in self.client.get(self.url+"snapshots/").json()["snapshots"]],[2,1])

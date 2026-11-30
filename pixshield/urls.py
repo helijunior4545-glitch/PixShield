@@ -179,3 +179,9 @@ urlpatterns += [path("contradiction-workspace/",contradiction_workspace)]
 
 from .dossier import dossier
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/dossier/",dossier)]
+
+from .dossier_snapshots import snapshots,snapshot_detail
+urlpatterns += [
+    path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/dossier/snapshots/",snapshots),
+    path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/dossier/snapshots/<uuid:snapshot_id>/",snapshot_detail),
+]

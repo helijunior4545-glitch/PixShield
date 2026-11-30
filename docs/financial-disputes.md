@@ -49,3 +49,6 @@ Draft dossier includes all five contradiction engines. Temporal, financial, sour
 
 ## V36.3
 Manifest from the same bounded analysis inputs records evidence, declarations and attestation references. Trace IDs hash engine schema, rule code and typed references, not proof of content or immutable version. External reuse references are engine-only, unresolved local references explicitly marked. Dossier-specific suggested tasks link signals and precede human review. Existing workflow unchanged. No migration; atomicity and persistence pending.
+
+## V36.4
+Append-only snapshot API captures versioned draft JSON with canonical SHA-256 payload digest and audit event. Organization write lock serializes cooperating writers on PostgreSQL; no claim of atomic MVCC snapshot. Monetary integer fields ending in _cents (including nested totals) become decimal strings in stored payload only. Detail fails closed on digest mismatch. No external anchor, signature, database-level immutability or retention policy. Migration 0026 required.
