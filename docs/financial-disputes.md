@@ -43,3 +43,6 @@ Cap cross-transaction reuse response at 1000 matches with explicit truncation. A
 
 ## V36.1
 Versioned read-only draft dossier combines claim metadata, existing dispute analysis and suggested gap plan derived from the same analysis object. Exact claim cents are decimal strings; nested legacy analysis amounts retain existing types. Explicitly excludes the five V35 contradiction engines until subsequent integration. Not persisted, signed, atomic or independently verified. No migration.
+
+## V36.2
+Draft dossier includes all five contradiction engines. Temporal, financial, source and manipulation reuse the bounded dispute-analysis inputs; reuse performs separate tenant-scoped queries. Financial review uses the general evidence sample and conservatively marks truncation. Coverage propagates truncation across engines. Suggested plan remains legacy dispute plan, explicitly not contradiction-specific. No atomic snapshot or migration.

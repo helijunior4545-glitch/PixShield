@@ -19,7 +19,7 @@ class DossierTests(TestCase):
         self.assertEqual(d["claim"]["amount_cents"],"100")
         self.assertEqual(d["analysis"]["dispute_id"],str(self.d.pk))
         self.assertIn("human_review",[t["id"] for t in d["suggested_plan"]["tasks"]])
-        self.assertFalse(d["coverage"]["contradiction_engines_included"])
+        self.assertTrue(d["coverage"]["contradiction_engines_included"])
         self.assertFalse(d["signed"])
         self.assertEqual(d["conclusion"],"inconclusive")
     def test_read_only(self):
@@ -41,3 +41,35 @@ class DossierTests(TestCase):
         self.d.amount_cents=9007199254740993
         self.d.save(update_fields=["amount_cents"])
         self.assertEqual(self.client.get(self.url).json()["claim"]["amount_cents"],"9007199254740993")
+
+    def test_five_engines(self):
+        d=self.client.get(self.url).json()
+        self.assertEqual(set(d["contradictions"]),{"temporal","financial","reuse","source","manipulation"})
+        for engine in d["contradictions"].values():
+            self.assertEqual(engine["conclusion"],"inconclusive")
+            self.assertEqual(engine["funds_action"],"none")
+    def test_real_integrity_conflict(self):
+        from .models import TransactionEvidence
+        from .evidence_integrity import record_digest
+        i=TransactionEvidence.objects.create(commercial_transaction=self.tx,actor=self.u,kind="payment",source_reference="p",content_sha256="a"*64)
+        i.record_sha256=record_digest(i)
+        i.save(update_fields=["record_sha256"])
+        TransactionEvidence.objects.filter(pk=i.pk).update(content_sha256="b"*64)
+        d=self.client.get(self.url).json()
+        self.assertEqual(d["contradictions"]["manipulation"]["review_signals"][0]["evidence_ids"],[str(i.pk)])
+        self.assertEqual(d["contradictions"]["temporal"]["excluded"][0]["id"],str(i.pk))
+    def test_reuse_scope_and_truncation(self):
+        from unittest.mock import patch
+        from .models import TransactionEvidence
+        from .evidence_integrity import record_digest
+        other=CommercialTransaction.objects.create(organization=self.o,reference="other",amount_cents=100)
+        for tx in (self.tx,other):
+            i=TransactionEvidence.objects.create(commercial_transaction=tx,actor=self.u,kind="payment",source_reference="p",content_sha256="a"*64)
+            i.record_sha256=record_digest(i)
+            i.save(update_fields=["record_sha256"])
+        d=self.client.get(self.url).json()
+        self.assertEqual(d["contradictions"]["reuse"]["review_signals"][0]["matches"][0]["transaction_id"],str(other.pk))
+        with patch("pixshield.evidence_reuse.MATCH_LIMIT",0):
+            d=self.client.get(self.url).json()
+        self.assertTrue(d["coverage"]["truncated"])
+        self.assertFalse(d["coverage"]["contradiction_plan_included"])

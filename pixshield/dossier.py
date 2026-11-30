@@ -7,15 +7,17 @@ from .dispute_analysis import build_analysis
 from .dispute_gaps import plan
 
 def build_dossier(dispute):
-    analysis=build_analysis(dispute)
+    analysis=build_analysis(dispute,include_contradictions=True)
+    contradictions=analysis.pop("contradictions")
+    incomplete=analysis["truncated"] or any(v["truncated"] for v in contradictions.values())
     tx=dispute.commercial_transaction
     return {"schema":"pixshield.investigation.dossier.v1",
         "organization_id":str(tx.organization_id),"transaction_id":str(tx.pk),"dispute_id":str(dispute.pk),
         "claim":{"reference":dispute.reference,"claimant":dispute.claimant,"reason":dispute.reason,
             "amount_cents":str(dispute.amount_cents),"order_amount_cents":str(tx.amount_cents),
             "registered_at":dispute.created_at,"identity_verified":False},
-        "analysis":analysis,"suggested_plan":plan(analysis),
-        "coverage":{"contradiction_engines_included":False,"truncated":analysis["truncated"],
+        "analysis":analysis,"contradictions":contradictions,"suggested_plan":plan(analysis),
+        "coverage":{"contradiction_engines_included":True,"truncated":incomplete,"contradiction_plan_included":False,
             "snapshot_consistency":"not_atomic","evidence_scope":"transaction_context_not_claim_binding"},
         "status":"draft","persisted":False,"signed":False,"conclusion":"inconclusive","funds_action":"none",
         "disclaimer":"Draft investigation dossier, not a bank decision, authenticated claim or proof of fraud."}

@@ -20,7 +20,7 @@ def dispute_analysis(request,org_id,transaction_id,dispute_id):
     if dispute is None:return error("Contestação não encontrada",404)
     return JsonResponse(build_analysis(dispute))
 
-def build_analysis(dispute):
+def build_analysis(dispute,include_contradictions=False):
     tx=dispute.commercial_transaction
     items=list(TransactionEvidence.objects.filter(commercial_transaction=tx).select_related("commercial_transaction","evidenceamount").order_by("created_at","id")[:501])
     truncated=len(items)>500
@@ -34,7 +34,7 @@ def build_analysis(dispute):
     undated=[i for i in items if i.occurred_at is None]
     def event(i):
         return {"id":str(i.pk),"kind":i.kind,"occurred_at":i.occurred_at,"recorded_at":i.created_at,"integrity":classify(i)["integrity"]}
-    return {"schema":"pixshield.dispute.analysis.v1","dispute_id":str(dispute.pk),"transaction_id":str(tx.pk),
+    result={"schema":"pixshield.dispute.analysis.v1","dispute_id":str(dispute.pk),"transaction_id":str(tx.pk),
         "requirements":requirements(dispute.reason,items,truncated),
         "lifecycle":reconstruct(items,truncated),
         "timeline":{"dated":[event(i) for i in dated],"undated":[event(i) for i in undated],"truncated":truncated},
@@ -45,3 +45,17 @@ def build_analysis(dispute):
         "truncated":truncated or len(declarations)>500 or attestation_truncated,
         "snapshot_consistency":"not_atomic","evidence_scope":"transaction_context_not_claim_binding",
         "conclusion":"inconclusive","funds_action":"none"}
+
+    if include_contradictions:
+        from .temporal_review import temporal_review
+        from .financial_review import financial_review
+        from .evidence_reuse import build_reuse
+        from .source_review import source_review
+        from .manipulation_review import manipulation_review
+        result["contradictions"]={
+            "temporal":temporal_review(items,truncated),
+            "financial":financial_review(tx,items,truncated),
+            "reuse":build_reuse(tx),
+            "source":source_review(items,rows[:500],declarations[:500],result["truncated"]),
+            "manipulation":manipulation_review(items,truncated)}
+    return result
