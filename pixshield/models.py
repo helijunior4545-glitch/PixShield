@@ -193,3 +193,21 @@ class VerificationSource(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["organization","reference"],name="unique_verification_source")]
+
+
+class AttestationKey(models.Model):
+    source=models.OneToOneField(VerificationSource,on_delete=models.PROTECT)
+    public_key=models.CharField(max_length=64)
+    created_at=models.DateTimeField(auto_now_add=True)
+
+class EvidenceAttestation(models.Model):
+    key=models.ForeignKey(AttestationKey,on_delete=models.PROTECT)
+    evidence=models.ForeignKey(TransactionEvidence,on_delete=models.PROTECT)
+    nonce=models.UUIDField()
+    issued_at=models.DateTimeField()
+    position=models.CharField(max_length=12)
+    signature=models.CharField(max_length=128)
+    record_sha256=models.CharField(max_length=64)
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["key","nonce"],name="unique_attestation_nonce")]

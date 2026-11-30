@@ -14,3 +14,6 @@ Ed25519 signature preview using canonical ASCII JSON bound to organization, sour
 
 ## V33.3.1
 CI dependency audit 46334488172 reported PYSEC-2026-3552, 3553 and 3554 in cryptography 48.0.1. Raise minimum to 50.0.0, the highest reported fix version; retain audit without exclusions. Functional and security revalidation required before V33.4.
+
+## V33.4
+Owner enrollment of one immutable administrative public key per source. Signed v2 payload includes UUID nonce and UTC timestamp; acceptance window five minutes past, thirty seconds future. Persist signature and record digest; unique key/nonce and organization row lock reject replay. Source revocation blocks new submissions. No verified institutional identity, key rotation, independent corroboration, or dedicated concurrent test yet. Migration 0023 required.
