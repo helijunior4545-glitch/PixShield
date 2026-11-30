@@ -18,6 +18,9 @@ def dispute_analysis(request,org_id,transaction_id,dispute_id):
     if denied is not None:return denied
     dispute=FinancialDispute.objects.filter(pk=dispute_id,commercial_transaction_id=transaction_id,commercial_transaction__organization_id=org_id).select_related("commercial_transaction").first()
     if dispute is None:return error("Contestação não encontrada",404)
+    return JsonResponse(build_analysis(dispute))
+
+def build_analysis(dispute):
     tx=dispute.commercial_transaction
     items=list(TransactionEvidence.objects.filter(commercial_transaction=tx).select_related("commercial_transaction","evidenceamount").order_by("created_at","id")[:501])
     truncated=len(items)>500
@@ -31,7 +34,7 @@ def dispute_analysis(request,org_id,transaction_id,dispute_id):
     undated=[i for i in items if i.occurred_at is None]
     def event(i):
         return {"id":str(i.pk),"kind":i.kind,"occurred_at":i.occurred_at,"recorded_at":i.created_at,"integrity":classify(i)["integrity"]}
-    return JsonResponse({"schema":"pixshield.dispute.analysis.v1","dispute_id":str(dispute.pk),"transaction_id":str(tx.pk),
+    return {"schema":"pixshield.dispute.analysis.v1","dispute_id":str(dispute.pk),"transaction_id":str(tx.pk),
         "requirements":requirements(dispute.reason,items,truncated),
         "lifecycle":reconstruct(items,truncated),
         "timeline":{"dated":[event(i) for i in dated],"undated":[event(i) for i in undated],"truncated":truncated},
@@ -41,4 +44,4 @@ def dispute_analysis(request,org_id,transaction_id,dispute_id):
         "corroboration":[corroborate(i,grouped[i.pk],attestation_truncated) for i in items],
         "truncated":truncated or len(declarations)>500 or attestation_truncated,
         "snapshot_consistency":"not_atomic","evidence_scope":"transaction_context_not_claim_binding",
-        "conclusion":"inconclusive","funds_action":"none"})
+        "conclusion":"inconclusive","funds_action":"none"}

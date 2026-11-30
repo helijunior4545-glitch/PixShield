@@ -149,3 +149,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .dispute_analysis import dispute_analysis
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/analysis/",dispute_analysis)]
+
+from .dispute_gaps import dispute_gaps
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/gaps/",dispute_gaps)]

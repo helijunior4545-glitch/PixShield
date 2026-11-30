@@ -7,3 +7,6 @@ Versioned suggested evidence-kind matrix for all six dispute reasons. Same requi
 
 ## V34.3
 Read-only consolidated analysis reuses lifecycle, trust, reconciliation, declarations, requirements and corroboration engines. Shared bounded evidence set (500), declaration and global attestation caps (500 each), explicit truncation and non-atomic snapshot disclosure. Transaction context is not claim-specific proof. No fund action or independent identity verification. No migration.
+
+## V34.4
+Read-only deterministic suggested investigation tasks and topological parallel waves from consolidated analysis. Collection and integrity review precede source verification; truncated scope review precedes dependent tasks; human review follows all suggestions. No execution, persistence, external provider connection, duration estimate or fund action. Same rules across claimant and amount. No migration.
