@@ -8,3 +8,6 @@ Next: authorized source registry, signed attestations, replay protection, indepe
 
 ## V33.2
 Tenant-scoped source registry. Owner-only registration and irreversible revocation; members can read. Source types and evidence scopes constrained by METHODS. Idempotent reference, conflicting changes rejected, audited writes. Registration is administrative only: identity, independence and attestation eligibility remain false. No public keys, external calls or verified provider identities yet. Migration 0022 required.
+
+## V33.3
+Ed25519 signature preview using canonical ASCII JSON bound to organization, source, transaction, evidence, record hash, content hash and position. Strict hex encoding. Requires active scoped source and matching local integrity. Caller-supplied public key is deliberately unregistered: signature match is not source authentication. No persistence, key enrollment, timestamp, nonce, replay protection or independent corroboration. No migration. cryptography dependency added.

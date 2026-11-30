@@ -128,3 +128,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .source_registry import sources,revoke_source
 urlpatterns += [path("api/organizations/<uuid:org_id>/verification-sources/",sources),path("api/organizations/<uuid:org_id>/verification-sources/<uuid:source_id>/revoke/",revoke_source)]
+
+from .attestation import attestation_preview
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/evidence/<uuid:evidence_id>/attestation-preview/",attestation_preview)]
