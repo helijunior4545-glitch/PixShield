@@ -176,3 +176,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .contradiction_workspace import contradiction_workspace
 urlpatterns += [path("contradiction-workspace/",contradiction_workspace)]
+
+from .dossier import dossier
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/dossier/",dossier)]

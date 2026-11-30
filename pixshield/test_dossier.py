@@ -1,0 +1,43 @@
+from django.test import TestCase
+from django.contrib.auth import get_user_model
+from .models import Organization,Membership,CommercialTransaction,FinancialDispute
+
+class DossierTests(TestCase):
+    def setUp(self):
+        self.u=get_user_model().objects.create_user(username="dossier")
+        self.o=Organization.objects.create(name="A")
+        self.m=Membership.objects.create(organization=self.o,user=self.u,role="owner")
+        self.tx=CommercialTransaction.objects.create(organization=self.o,reference="a",amount_cents=10000)
+        self.d=FinancialDispute.objects.create(commercial_transaction=self.tx,actor=self.u,reference="claim",claimant="buyer",reason="non_delivery",amount_cents=100)
+        self.url=f"/api/organizations/{self.o.pk}/commercial-transactions/{self.tx.pk}/disputes/{self.d.pk}/dossier/"
+        self.client.force_login(self.u)
+    def test_structure(self):
+        r=self.client.get(self.url)
+        self.assertEqual(r.status_code,200)
+        d=r.json()
+        self.assertEqual(d["schema"],"pixshield.investigation.dossier.v1")
+        self.assertEqual(d["claim"]["amount_cents"],"100")
+        self.assertEqual(d["analysis"]["dispute_id"],str(self.d.pk))
+        self.assertIn("human_review",[t["id"] for t in d["suggested_plan"]["tasks"]])
+        self.assertFalse(d["coverage"]["contradiction_engines_included"])
+        self.assertFalse(d["signed"])
+        self.assertEqual(d["conclusion"],"inconclusive")
+    def test_read_only(self):
+        self.assertIn("no-store",self.client.get(self.url)["Cache-Control"])
+        self.assertEqual(self.client.post(self.url,{}).status_code,405)
+    def test_revoked(self):
+        self.m.delete()
+        self.assertEqual(self.client.get(self.url).status_code,404)
+    def test_foreign(self):
+        o=Organization.objects.create(name="B")
+        Membership.objects.create(organization=o,user=self.u,role="owner")
+        self.assertEqual(self.client.get(self.url.replace(str(self.o.pk),str(o.pk))).status_code,404)
+    def test_wrong_transaction(self):
+        tx=CommercialTransaction.objects.create(organization=self.o,reference="b",amount_cents=100)
+        self.assertEqual(self.client.get(self.url.replace(str(self.tx.pk),str(tx.pk))).status_code,404)
+    def test_exact_claim_amount(self):
+        self.tx.amount_cents=9007199254740993
+        self.tx.save(update_fields=["amount_cents"])
+        self.d.amount_cents=9007199254740993
+        self.d.save(update_fields=["amount_cents"])
+        self.assertEqual(self.client.get(self.url).json()["claim"]["amount_cents"],"9007199254740993")

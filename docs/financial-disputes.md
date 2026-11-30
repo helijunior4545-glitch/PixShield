@@ -40,3 +40,6 @@ Read-only contradiction workspace at /contradiction-workspace/ combines five sco
 
 ## V35.7
 Cap cross-transaction reuse response at 1000 matches with explicit truncation. Add real Ed25519 source-review integration tests and browser checks for all five endpoint failures, mobile overflow and 20 sequential authenticated requests per engine. Synthetic small-fixture timings are not enterprise load certification. Database indexes, atomic snapshots and repeated controlled concurrent benchmarks remain pending.
+
+## V36.1
+Versioned read-only draft dossier combines claim metadata, existing dispute analysis and suggested gap plan derived from the same analysis object. Exact claim cents are decimal strings; nested legacy analysis amounts retain existing types. Explicitly excludes the five V35 contradiction engines until subsequent integration. Not persisted, signed, atomic or independently verified. No migration.
