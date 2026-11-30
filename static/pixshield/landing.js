@@ -1,0 +1,1 @@
+"use strict";if(matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches){document.querySelectorAll("[data-glow]").forEach(el=>{el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect();el.style.setProperty("--x",e.clientX-r.left+"px");el.style.setProperty("--y",e.clientY-r.top+"px")},{passive:true})})}
