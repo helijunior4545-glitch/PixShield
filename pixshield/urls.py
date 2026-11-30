@@ -197,3 +197,6 @@ urlpatterns += [
     path("api/organizations/<uuid:org_id>/institutional-integrations/",integrations),
     path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/revoke/",revoke_integration),
 ]
+
+from .institutional_protocol import preview as institutional_preview
+urlpatterns += [path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/evidence/preview/",institutional_preview)]

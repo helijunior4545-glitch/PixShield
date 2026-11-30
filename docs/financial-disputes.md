@@ -64,3 +64,6 @@ Browser smoke covers capture, historical selection, both exports, simulated inte
 
 ## V37.1
 Institutional integration registry records owner-requested evidence scopes by institution type. Registration is not external authorization, identity verification or connectivity; effective scopes remain empty. No credentials, outbound requests or funds actions. Revocation is irreversible through this API, audited and tenant-scoped. Migration 0027 required.
+
+## V37.2
+Institutional evidence preview validates a strict versioned BRL envelope, exact decimal-string cents, UTC timestamps, requested scope and tenant transaction binding. The digest is deterministic and binds tenant, integration and transaction identifiers. Preview does not persist, authenticate the institution, enforce deduplication or grant authorization. Actual ingestion remains disabled until authenticated exchange is implemented.
