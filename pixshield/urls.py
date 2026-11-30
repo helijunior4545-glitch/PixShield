@@ -161,3 +161,6 @@ urlpatterns += [path("dispute-workspace/",dispute_workspace)]
 
 from .temporal_review import temporal
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/temporal-review/",temporal)]
+
+from .financial_review import financial
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/financial-review/",financial)]

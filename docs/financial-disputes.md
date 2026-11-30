@@ -22,3 +22,6 @@ PostgreSQL concurrent initialization and completion checks, browser integration 
 
 ## V35.1
 Read-only temporal review, sealed records only, explicit undated/excluded records, conservative unique-pair sequence checks suppressed for truncated samples, event-after-recording review signal. No assumed payment-before-delivery rule. Declared timestamps and seals do not prove truth; no fraud verdict or fund action. No migration.
+
+## V35.2
+Financial review separates completeness per category, excludes unsealed/mismatched evidence and repeated references from arithmetic, distinguishes absent from zero, and compares declared cents without thresholds. Amount declarations themselves are not sealed. No claim aggregation, allocation, settlement proof or funds action. No migration.
