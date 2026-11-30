@@ -11,3 +11,6 @@ Tenant-scoped source registry. Owner-only registration and irreversible revocati
 
 ## V33.3
 Ed25519 signature preview using canonical ASCII JSON bound to organization, source, transaction, evidence, record hash, content hash and position. Strict hex encoding. Requires active scoped source and matching local integrity. Caller-supplied public key is deliberately unregistered: signature match is not source authentication. No persistence, key enrollment, timestamp, nonce, replay protection or independent corroboration. No migration. cryptography dependency added.
+
+## V33.3.1
+CI dependency audit 46334488172 reported PYSEC-2026-3552, 3553 and 3554 in cryptography 48.0.1. Raise minimum to 50.0.0, the highest reported fix version; retain audit without exclusions. Functional and security revalidation required before V33.4.
