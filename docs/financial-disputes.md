@@ -1,3 +1,6 @@
 # Financial Dispute Investigation Engine — V34.1
 
 Register operator-attributed buyer, seller or unknown claims against a tenant-scoped commercial transaction. Integer cents, positive and no greater than original transaction amount; multiple claims may overlap and must not be summed as losses. Same validation for every claimant and amount. Idempotent transaction/reference, conflict on changed content, audited writes, owner/analyst write and viewer read. GET capped at 500 with truncation flag. No automatic fraud conclusion, fund action, bank integration or authenticated claimant identity. Migration 0024. Future stages: evidence requirements, contradiction analysis, review workflow, dossier and operational validation.
+
+## V34.2
+Versioned suggested evidence-kind matrix for all six dispute reasons. Same requirements regardless of claimant or amount. Distinguishes not recorded, unknown due to truncation, unsealed, integrity conflict and awaiting verification; no legal mandate or independent verification asserted. Other requires manual scope. Read-only tenant-scoped endpoint; no migration. Transaction-level evidence is not yet explicitly linked to individual claims, and no attestation evaluation is performed in this stage.

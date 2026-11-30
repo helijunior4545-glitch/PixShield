@@ -143,3 +143,6 @@ urlpatterns += [path("verification-workspace/",verification_workspace)]
 
 from .financial_disputes import disputes
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/",disputes)]
+
+from .dispute_requirements import dispute_requirements
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/requirements/",dispute_requirements)]
