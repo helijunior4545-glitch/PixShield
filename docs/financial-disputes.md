@@ -16,3 +16,6 @@ Persist one frozen suggested task plan per dispute, assign active tenant owner/a
 
 ## V34.6
 Read-only membership-scoped dispute workspace with analysis, timeline, reconciliation, conflicts, suggested waves and persisted task progress. All-or-nothing detail display, generation guard, textContent, no-store and CSP. No UI mutations; task assignment/completion remain API-only. Queries are non-atomic and browser integration validation is deferred to V34.7. No migration.
+
+## V34.7
+PostgreSQL concurrent initialization and completion checks, browser integration and simulated 503 fail-closed check, 20 sequential authenticated analysis requests with measured p95/max, and nonempty dispute/workflow restore assertions. Smoke measurements are not a capacity benchmark. No migration. Atomic snapshot, claim-specific binding and workflow refresh remain open.

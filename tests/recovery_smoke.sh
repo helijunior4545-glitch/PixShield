@@ -5,6 +5,7 @@ set -euo pipefail
 [[ "${PG_CONTAINER:-}" =~ ^[a-f0-9]{12,64}$ ]] || { echo "CI service container required"; exit 1; }
 pg(){ docker exec -i -e PGPASSWORD=ci-only "$PG_CONTAINER" "$@"; }
 python manage.py shell < tests/recovery_attestations_seed.py
+python manage.py shell < tests/recovery_disputes_verify.py
 pg pg_dump --version
 pg pg_restore --version
 tmp=$(mktemp -d)
@@ -20,7 +21,7 @@ sha256sum -c "$tmp/backup.sha256"
 pg createdb -U pixshield "$target"
 created=1
 pg pg_restore -U pixshield --exit-on-error --no-owner --no-acl --dbname="$target" < "$tmp/backup.dump"
-for table in django_migrations auth_user pixshield_organization pixshield_investigation pixshield_case pixshield_integrationkey pixshield_securityevent pixshield_commercialtransaction pixshield_transactionevidence pixshield_evidencerelationship pixshield_evidenceamount pixshield_partydeclaration pixshield_verificationsource pixshield_attestationkey pixshield_evidenceattestation; do
+for table in django_migrations auth_user pixshield_organization pixshield_investigation pixshield_case pixshield_integrationkey pixshield_securityevent pixshield_commercialtransaction pixshield_transactionevidence pixshield_evidencerelationship pixshield_evidenceamount pixshield_partydeclaration pixshield_verificationsource pixshield_attestationkey pixshield_evidenceattestation pixshield_financialdispute pixshield_disputeworkflow; do
   original=$(pg psql -U pixshield -X -At -v ON_ERROR_STOP=1 -d pixshield -c "SELECT count(*) FROM $table")
   restored=$(pg psql -U pixshield -X -At -v ON_ERROR_STOP=1 -d "$target" -c "SELECT count(*) FROM $table")
   [[ "$original" == "$restored" ]] || { echo "Mismatch: $table"; exit 1; }
@@ -32,4 +33,5 @@ DATABASE_URL="postgresql://pixshield:ci-only@localhost:5432/$target" python mana
 DATABASE_URL="postgresql://pixshield:ci-only@localhost:5432/$target" python manage.py shell < tests/recovery_attestations_verify.py > "$tmp/attestations.restored"
 cmp "$tmp/attestations.original" "$tmp/attestations.restored"
 cat "$tmp/attestations.restored"
+DATABASE_URL="postgresql://pixshield:ci-only@localhost:5432/$target" python manage.py shell < tests/recovery_disputes_verify.py
 echo "RECOVERY_RESULT restore verified"

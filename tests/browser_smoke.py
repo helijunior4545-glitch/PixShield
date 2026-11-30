@@ -157,6 +157,32 @@ with sync_playwright() as p:
     page.locator("#v-refresh").click()
     expect(page.locator("#v-results")).to_be_visible()
     print("Verification workspace integration and fail-closed checks passed")
+    d=commercial_post(endpoint+"disputes/",{"reference":"browser-dispute","claimant":"buyer","reason":"non_delivery","amount_cents":10000})
+    workflow_url=endpoint+"disputes/"+d["id"]+"/workflow/"
+    commercial_post(workflow_url,{"action":"initialize"})
+    page.goto("http://127.0.0.1:8000/dispute-workspace/")
+    expect(page.locator("#d-results")).to_be_visible()
+    expect(page.locator("#d-summary")).to_contain_text("browser-dispute")
+    expect(page.locator("#d-requirements")).to_contain_text("Entrega")
+    expect(page.locator("#d-conflicts")).to_contain_text("delivery_received")
+    expect(page.locator("#d-workflow")).to_contain_text("tarefas concluídas")
+    page.route("**/disputes/*/gaps/",lambda route:route.fulfill(status=503,body="unavailable"))
+    page.locator("#d-refresh").click()
+    expect(page.locator("#d-status")).to_contain_text("Nenhum resultado parcial")
+    expect(page.locator("#d-results")).to_be_hidden()
+    page.unroute("**/disputes/*/gaps/")
+    page.locator("#d-refresh").click()
+    expect(page.locator("#d-results")).to_be_visible()
+    from time import perf_counter
+    timings=[]
+    for _ in range(20):
+        started=perf_counter()
+        response=page.request.get(endpoint+"disputes/"+d["id"]+"/analysis/")
+        assert response.status==200
+        assert response.json()["conclusion"]=="inconclusive"
+        timings.append((perf_counter()-started)*1000)
+    print("DISPUTE_ANALYSIS_SMOKE requests=20 p95_ms=%.2f max_ms=%.2f"%(sorted(timings)[18],max(timings)))
+    print("Dispute workspace integration and fail-closed checks passed")
     page.goto("http://127.0.0.1:8000/workspace/")
     expect(page.locator("#private")).to_be_visible()
     page.locator("#logout").click()
