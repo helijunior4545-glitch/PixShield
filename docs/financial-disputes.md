@@ -58,3 +58,6 @@ GET snapshot export/json/ or export/pdf/ returns a scoped, no-store attachment o
 
 ## V36.6
 Dossier workspace lists scoped transactions, disputes and versions; authorized owners/analysts capture with CSRF and explicit confirmation; integrity-matched historical detail enables PDF/JSON links. Text-only rendering and generation guards prevent stale display. No browser validation yet, no redaction or independent approval.
+
+## V36.7
+Browser smoke covers capture, historical selection, both exports, simulated integrity rejection, mobile width and sequential export latency. Additional tests cover viewer capture rejection, wrong transaction and a 100-record manifest PDF. These are bounded CI checks, not a controlled production benchmark or visual PDF inspection. Atomic MVCC consistency, privileged tampering, redaction and external anchoring remain open.

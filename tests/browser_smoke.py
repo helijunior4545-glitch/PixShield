@@ -211,6 +211,51 @@ with sync_playwright() as p:
             timings.append((perf_counter()-started)*1000)
         print("CONTRADICTION_SMOKE engine=%s requests=20 p95_ms=%.2f max_ms=%.2f"%(engine,sorted(timings)[18],max(timings)))
     print("Contradiction workspace integration and five fail-closed checks passed")
+    # Separate dispute keeps the recovery fixture's two versions independent.
+    ds=commercial_post(endpoint+"disputes/",{"reference":"browser-dossier","claimant":"seller","reason":"payment_disputed","amount_cents":10000})
+    page.goto("http://127.0.0.1:8000/dossier-workspace/")
+    expect(page.locator("#ds-dispute")).to_be_enabled()
+    page.locator("#ds-dispute").select_option(ds["id"])
+    expect(page.locator("#ds-status")).to_have_text("Nenhuma versão capturada.")
+    for n in (1,2):
+        page.once("dialog",lambda dialog:dialog.accept())
+        page.locator("#ds-capture").click()
+        expect(page.locator("#ds-summary")).to_contain_text("Versão "+str(n))
+        expect(page.locator("#ds-detail")).to_be_visible()
+    for fmt in ("json","pdf"):
+        url=page.locator("#ds-"+fmt).get_attribute("href")
+        response=page.request.get("http://127.0.0.1:8000"+url)
+        assert response.status==200
+        assert "attachment" in response.headers["content-disposition"]
+        if fmt=="pdf":assert response.body().startswith(b"%PDF-")
+        else:assert response.json()["version"]==2
+    page.locator("#ds-version").select_option(index=1)
+    expect(page.locator("#ds-summary")).to_contain_text("Versão 1")
+    pattern="**/dossier/snapshots/*/"
+    page.route(pattern,lambda route:route.fulfill(status=409,body="integrity conflict"))
+    page.locator("#ds-version").select_option(index=0)
+    expect(page.locator("#ds-status")).to_contain_text("Nenhum documento exibido")
+    expect(page.locator("#ds-detail")).to_be_hidden()
+    assert page.locator("#ds-pdf").get_attribute("href") is None
+    page.unroute(pattern)
+    page.locator("#ds-refresh").click()
+    expect(page.locator("#ds-dispute")).to_be_enabled()
+    page.locator("#ds-dispute").select_option(ds["id"])
+    expect(page.locator("#ds-detail")).to_be_visible()
+    page.set_viewport_size({"width":390,"height":844})
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.set_viewport_size({"width":1280,"height":720})
+    for fmt in ("json","pdf"):
+        url="http://127.0.0.1:8000"+page.locator("#ds-"+fmt).get_attribute("href")
+        timings=[]
+        for _ in range(20):
+            started=perf_counter()
+            response=page.request.get(url)
+            assert response.status==200
+            timings.append((perf_counter()-started)*1000)
+        print("DOSSIER_EXPORT_SMOKE format=%s requests=20 p95_ms=%.2f max_ms=%.2f"%(fmt,sorted(timings)[18],max(timings)))
+    print("DOSSIER_BROWSER capture/history/export/fail-closed/mobile passed")
+
 
     page.goto("http://127.0.0.1:8000/workspace/")
     expect(page.locator("#private")).to_be_visible()

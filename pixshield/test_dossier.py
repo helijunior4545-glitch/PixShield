@@ -147,3 +147,20 @@ class DossierTests(TestCase):
     def test_export_invalid_format(self):
         url,a=self.export_url("html")
         self.assertEqual(self.client.get(url).status_code,404)
+
+    def test_viewer_cannot_capture(self):
+        self.m.role="viewer"
+        self.m.save(update_fields=["role"])
+        self.assertEqual(self.capture().status_code,403)
+    def test_export_wrong_transaction(self):
+        url,a=self.export_url("pdf")
+        other=CommercialTransaction.objects.create(organization=self.o,reference="other",amount_cents=100)
+        self.assertEqual(self.client.get(url.replace(str(self.tx.pk),str(other.pk))).status_code,404)
+    def test_export_large_manifest(self):
+        from .models import TransactionEvidence
+        TransactionEvidence.objects.bulk_create([TransactionEvidence(commercial_transaction=self.tx,actor=self.u,kind="payment",source_reference="long-"+str(i),content_sha256="a"*64) for i in range(100)])
+        url,a=self.export_url("pdf")
+        self.assertEqual(len(a["payload"]["manifest"]["evidence"]),100)
+        r=self.client.get(url)
+        self.assertEqual(r.status_code,200)
+        self.assertTrue(r.content.startswith(b"%PDF-"))
