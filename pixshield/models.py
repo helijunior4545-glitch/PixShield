@@ -160,3 +160,10 @@ class EvidenceRelationship(models.Model):
             models.UniqueConstraint(fields=["source","target","relation"],name="unique_evidence_relationship"),
             models.CheckConstraint(condition=~models.Q(source=models.F("target")),name="evidence_relationship_distinct"),
         ]
+
+
+class EvidenceAmount(models.Model):
+    evidence=models.OneToOneField(TransactionEvidence,on_delete=models.CASCADE,primary_key=True)
+    amount_cents=models.PositiveBigIntegerField()
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    created_at=models.DateTimeField(auto_now_add=True)
