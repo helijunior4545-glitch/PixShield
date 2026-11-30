@@ -72,4 +72,4 @@ class DossierTests(TestCase):
         with patch("pixshield.evidence_reuse.MATCH_LIMIT",0):
             d=self.client.get(self.url).json()
         self.assertTrue(d["coverage"]["truncated"])
-        self.assertFalse(d["coverage"]["contradiction_plan_included"])
+        self.assertTrue(d["coverage"]["contradiction_plan_included"])

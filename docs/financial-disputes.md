@@ -46,3 +46,6 @@ Versioned read-only draft dossier combines claim metadata, existing dispute anal
 
 ## V36.2
 Draft dossier includes all five contradiction engines. Temporal, financial, source and manipulation reuse the bounded dispute-analysis inputs; reuse performs separate tenant-scoped queries. Financial review uses the general evidence sample and conservatively marks truncation. Coverage propagates truncation across engines. Suggested plan remains legacy dispute plan, explicitly not contradiction-specific. No atomic snapshot or migration.
+
+## V36.3
+Manifest from the same bounded analysis inputs records evidence, declarations and attestation references. Trace IDs hash engine schema, rule code and typed references, not proof of content or immutable version. External reuse references are engine-only, unresolved local references explicitly marked. Dossier-specific suggested tasks link signals and precede human review. Existing workflow unchanged. No migration; atomicity and persistence pending.

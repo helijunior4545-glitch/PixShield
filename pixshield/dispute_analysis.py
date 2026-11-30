@@ -52,6 +52,8 @@ def build_analysis(dispute,include_contradictions=False):
         from .evidence_reuse import build_reuse
         from .source_review import source_review
         from .manipulation_review import manipulation_review
+        from .dossier_trace import manifest
+        result["manifest"]=manifest(items,declarations[:500],rows[:500])
         result["contradictions"]={
             "temporal":temporal_review(items,truncated),
             "financial":financial_review(tx,items,truncated),
