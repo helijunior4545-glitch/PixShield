@@ -61,3 +61,6 @@ Dossier workspace lists scoped transactions, disputes and versions; authorized o
 
 ## V36.7
 Browser smoke covers capture, historical selection, both exports, simulated integrity rejection, mobile width and sequential export latency. Additional tests cover viewer capture rejection, wrong transaction and a 100-record manifest PDF. These are bounded CI checks, not a controlled production benchmark or visual PDF inspection. Atomic MVCC consistency, privileged tampering, redaction and external anchoring remain open.
+
+## V37.1
+Institutional integration registry records owner-requested evidence scopes by institution type. Registration is not external authorization, identity verification or connectivity; effective scopes remain empty. No credentials, outbound requests or funds actions. Revocation is irreversible through this API, audited and tenant-scoped. Migration 0027 required.

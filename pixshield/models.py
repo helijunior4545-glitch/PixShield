@@ -246,3 +246,16 @@ class DossierSnapshot(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["dispute","version"],name="unique_dossier_version")]
+
+
+class InstitutionalIntegration(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    organization=models.ForeignKey(Organization,on_delete=models.PROTECT)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    reference=models.CharField(max_length=120)
+    institution_type=models.CharField(max_length=32)
+    scopes=models.JSONField(default=list)
+    created_at=models.DateTimeField(auto_now_add=True)
+    revoked_at=models.DateTimeField(null=True,blank=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["organization","reference"],name="unique_institutional_integration")]

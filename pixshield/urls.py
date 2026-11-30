@@ -191,3 +191,9 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .dossier_workspace import dossier_workspace
 urlpatterns += [path("dossier-workspace/",dossier_workspace)]
+
+from .institutional_registry import integrations,revoke_integration
+urlpatterns += [
+    path("api/organizations/<uuid:org_id>/institutional-integrations/",integrations),
+    path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/revoke/",revoke_integration),
+]
