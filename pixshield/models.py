@@ -180,3 +180,16 @@ class PartyDeclaration(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["commercial_transaction","reference"],name="unique_party_declaration")]
+
+
+class VerificationSource(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    organization=models.ForeignKey(Organization,on_delete=models.CASCADE)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    reference=models.CharField(max_length=120)
+    source_type=models.CharField(max_length=40)
+    evidence_kinds=models.JSONField(default=list)
+    revoked_at=models.DateTimeField(null=True,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["organization","reference"],name="unique_verification_source")]

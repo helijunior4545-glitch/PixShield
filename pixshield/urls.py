@@ -125,3 +125,6 @@ urlpatterns += [path("commercial/",commercial_workspace)]
 
 from .verification_sources import verification_sources
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/verification-plan/",verification_sources)]
+
+from .source_registry import sources,revoke_source
+urlpatterns += [path("api/organizations/<uuid:org_id>/verification-sources/",sources),path("api/organizations/<uuid:org_id>/verification-sources/<uuid:source_id>/revoke/",revoke_source)]
