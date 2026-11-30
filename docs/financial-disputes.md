@@ -55,3 +55,6 @@ Append-only snapshot API captures versioned draft JSON with canonical SHA-256 pa
 
 ## V36.5
 GET snapshot export/json/ or export/pdf/ returns a scoped, no-store attachment only after payload digest verification. JSON contains the canonical snapshot envelope; PDF is a confidential English draft rendering with page numbers and limitations, not a signed document. Full export is available to authorized organization members; no selective redaction, external anchor or PDF-byte signature. PDF layout and maximum-size performance require further validation.
+
+## V36.6
+Dossier workspace lists scoped transactions, disputes and versions; authorized owners/analysts capture with CSRF and explicit confirmation; integrity-matched historical detail enables PDF/JSON links. Text-only rendering and generation guards prevent stale display. No browser validation yet, no redaction or independent approval.

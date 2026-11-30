@@ -188,3 +188,6 @@ urlpatterns += [
 
 from .dossier_export import export_snapshot
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/dossier/snapshots/<uuid:snapshot_id>/export/<str:format>/",export_snapshot)]
+
+from .dossier_workspace import dossier_workspace
+urlpatterns += [path("dossier-workspace/",dossier_workspace)]
