@@ -146,3 +146,17 @@ class TransactionEvidence(models.Model):
     ingestion_id=models.CharField(max_length=120,null=True,blank=True)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["commercial_transaction","ingestion_id"],name="unique_evidence_ingestion")]
+
+
+class EvidenceRelationship(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    source=models.ForeignKey(TransactionEvidence,on_delete=models.CASCADE,related_name="outgoing_relationships")
+    target=models.ForeignKey(TransactionEvidence,on_delete=models.CASCADE,related_name="incoming_relationships")
+    relation=models.CharField(max_length=24)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[
+            models.UniqueConstraint(fields=["source","target","relation"],name="unique_evidence_relationship"),
+            models.CheckConstraint(condition=~models.Q(source=models.F("target")),name="evidence_relationship_distinct"),
+        ]

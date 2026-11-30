@@ -110,3 +110,6 @@ urlpatterns += [path("api/v1/evidence/",ingest)]
 
 from .lifecycle import lifecycle
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/lifecycle/",lifecycle)]
+
+from .relationships import relationships
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/relationships/",relationships)]
