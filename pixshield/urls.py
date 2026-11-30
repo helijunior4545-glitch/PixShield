@@ -1,7 +1,9 @@
 from django.urls import path
 from .views import home, analyze_api
 from .studio import studio, studio_api
-urlpatterns = [path("",studio),path("inspector/",home),path("api/analyze/",analyze_api),path("api/studio/",studio_api)]
+from .overview import overview
+from django.views.generic import RedirectView
+urlpatterns = [path("",overview,name="pixshield_home"),path("studio/",studio,name="pixshield_studio"),path("inspector/",home),path("api/analyze/",analyze_api),path("api/studio/",studio_api)]
 
 from . import tenant
 urlpatterns += [path("api/session/",tenant.session),path("api/organizations/",tenant.organizations),path("api/organizations/<uuid:org_id>/investigations/",tenant.investigations)]
@@ -25,7 +27,7 @@ from .lab import lab,lab_api
 urlpatterns += [path("lab/",lab),path("api/lab/",lab_api)]
 
 from .overview import overview
-urlpatterns += [path("overview/",overview)]
+urlpatterns += [path("overview/",RedirectView.as_view(pattern_name="pixshield_home", permanent=False))]
 
 from .verification import verification,verify_api
 urlpatterns += [path("verify/",verification),path("api/verify/",verify_api)]

@@ -6,7 +6,7 @@ PixShield targets faster evidence-based Pix investigations through dependency-aw
 
 ## Hackathon demo (no account required)
 
-1. Open `/overview/` and enter `/hub/`.
+1. Open `/` and enter `/hub/`.
 2. Open `/acceleration/` and run the synthetic scheduling benchmark. The same six tasks take 28 hypothetical hours sequentially and 14 with parallel independent checks (50% modeled reduction).
 3. Open `/connector-demo/` to execute real Ed25519 signature verification and rejection of a modified synthetic financial amount.
 4. With an authorized organization account, use the dispute, verification, contradiction and dossier workspaces for persistent evidence review.
@@ -31,7 +31,7 @@ python manage.py test
 python manage.py runserver
 ```
 
-Abra http://127.0.0.1:8000/overview/ para iniciar a demonstração pública. Para o inspector, abra /inspector/.
+Abra http://127.0.0.1:8000/ para iniciar a demonstração pública. Para o inspector, abra /inspector/.
 
 ## API
 

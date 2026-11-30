@@ -6,6 +6,6 @@ class HubTests(SimpleTestCase):
         self.assertContains(response,"Central de inteligência")
         self.assertContains(response,'href="/dispute-workspace/"')
     def test_landing_link(self):
-        self.assertContains(self.client.get("/overview/"),'href="/hub/"')
+        self.assertContains(self.client.get("/studio/"),'href="/hub/"')
     def test_read_only(self):
         self.assertEqual(self.client.post("/hub/").status_code,405)
