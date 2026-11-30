@@ -13,7 +13,7 @@ PixShield targets faster evidence-based Pix investigations through dependency-aw
 
 No live bank connections, automatic MED decisions or fund movement. Benchmark durations are assumptions, not field measurements.
 
-PixShield é um laboratório de segurança Pix para o **Hack Brasil 2026 — Cibersegurança**. Analisa o formato TLV/EMV de um Pix Copia e Cola, valida o CRC16 e explica os sinais de risco técnico.
+PixShield inclui um laboratório de segurança Pix para o **Hack Brasil 2026 — Cibersegurança**. Analisa o formato TLV/EMV de um Pix Copia e Cola, valida o CRC16 e explica os sinais de risco técnico.
 
 **Limite essencial:** CRC válido não prova que o recebedor seja legítimo. Os escores descrevem anomalias estruturais, não probabilidades de fraude. O protótipo não executa pagamentos nem consulta bases bancárias.
 
@@ -31,7 +31,7 @@ python manage.py test
 python manage.py runserver
 ```
 
-Abra http://127.0.0.1:8000 e use **Carregar exemplo sintético**.
+Abra http://127.0.0.1:8000/overview/ para iniciar a demonstração pública. Para o inspector, abra /inspector/.
 
 ## API
 
