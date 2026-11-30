@@ -25,3 +25,6 @@ Read-only temporal review, sealed records only, explicit undated/excluded record
 
 ## V35.2
 Financial review separates completeness per category, excludes unsealed/mismatched evidence and repeated references from arithmetic, distinguishes absent from zero, and compares declared cents without thresholds. Amount declarations themselves are not sealed. No claim aggregation, allocation, settlement proof or funds action. No migration.
+
+## V35.3
+Same-organization cross-transaction evidence reuse review using exact declared digest and kind/reference matches, matching seals only. Bounded local and candidate queries, explicit truncation, no cross-tenant matching or fraud verdict. Shared documents may be legitimate. No migration or new index; candidate scan and worst-case response size need operational benchmarking.
