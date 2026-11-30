@@ -49,7 +49,7 @@ def declarations(request,org_id,transaction_id):
         denied=access(request,org_id)
         if denied is not None:
             return denied
-        item,created=qs.get_or_create(reference=ref,defaults={"party":party,"topic":topic,"position":position,"actor":request.user})
+        item,created=qs.get_or_create(commercial_transaction=row,reference=ref,defaults={"party":party,"topic":topic,"position":position,"actor":request.user})
         if (item.party,item.topic,item.position)!=(party,topic,position):
             return error("Declaration reference conflict",409)
         if created:
