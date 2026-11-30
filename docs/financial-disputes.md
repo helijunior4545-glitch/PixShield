@@ -1,0 +1,3 @@
+# Financial Dispute Investigation Engine — V34.1
+
+Register operator-attributed buyer, seller or unknown claims against a tenant-scoped commercial transaction. Integer cents, positive and no greater than original transaction amount; multiple claims may overlap and must not be summed as losses. Same validation for every claimant and amount. Idempotent transaction/reference, conflict on changed content, audited writes, owner/analyst write and viewer read. GET capped at 500 with truncation flag. No automatic fraud conclusion, fund action, bank integration or authenticated claimant identity. Migration 0024. Future stages: evidence requirements, contradiction analysis, review workflow, dossier and operational validation.

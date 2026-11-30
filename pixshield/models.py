@@ -211,3 +211,19 @@ class EvidenceAttestation(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["key","nonce"],name="unique_attestation_nonce")]
+
+
+class FinancialDispute(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    commercial_transaction=models.ForeignKey(CommercialTransaction,on_delete=models.PROTECT)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    reference=models.CharField(max_length=120)
+    claimant=models.CharField(max_length=12)
+    reason=models.CharField(max_length=32)
+    amount_cents=models.PositiveBigIntegerField()
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[
+            models.UniqueConstraint(fields=["commercial_transaction","reference"],name="unique_financial_dispute_reference"),
+            models.CheckConstraint(condition=models.Q(amount_cents__gt=0),name="financial_dispute_positive_amount"),
+        ]
