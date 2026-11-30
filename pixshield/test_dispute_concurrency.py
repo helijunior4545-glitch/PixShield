@@ -4,7 +4,7 @@ from unittest import skipUnless
 from django.db import connection,connections
 from django.test import TransactionTestCase,Client
 from django.contrib.auth import get_user_model
-from .models import Organization,Membership,CommercialTransaction,FinancialDispute,DisputeWorkflow
+from .models import Organization,Membership,CommercialTransaction,FinancialDispute,DisputeWorkflow,DossierSnapshot
 
 @skipUnless(connection.vendor=="postgresql","Requires PostgreSQL row locks")
 class DisputeConcurrencyTests(TransactionTestCase):
@@ -36,3 +36,11 @@ class DisputeConcurrencyTests(TransactionTestCase):
         self.client.post(self.url,{"action":"assign","task_id":"collect:payment","assignee_id":self.u.pk},content_type="application/json")
         self.assertEqual(self.parallel({"action":"complete","task_id":"collect:payment","note":"reviewed"}),[200,409,409,409])
         self.assertEqual(DisputeWorkflow.objects.get().tasks["collect:payment"]["status"],"completed")
+
+    def test_snapshot_capture_race(self):
+        from .dossier_snapshots import digest
+        self.url=self.url.replace("/workflow/","/dossier/snapshots/")
+        self.assertEqual(self.parallel({"action":"capture"}),[201,201,201,201])
+        rows=list(DossierSnapshot.objects.order_by("version"))
+        self.assertEqual([r.version for r in rows],[1,2,3,4])
+        self.assertTrue(all(r.sha256==digest(r.payload) for r in rows))
