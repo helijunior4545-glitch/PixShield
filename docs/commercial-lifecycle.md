@@ -14,3 +14,6 @@ GET/POST reconciliation/ stores one declared amount per payment, delivery, refun
 
 ## V32.4
 GET/POST declarations/ records operator-attributed buyer/seller positions on five structured topics. Both parties use identical affirm/deny/unknown options. Detects cross-party and internal contradictions without a verdict; agreement is not independent confirmation. References are idempotent, changes conflict, writes audited. First 500 records, explicit truncation. No direct buyer portal, party authentication, evidence attachments or cryptographic seal for declarations. Migration 0021 required.
+
+## V32.5
+Read-only commercial workspace at /commercial/ with membership-scoped organization and transaction selectors and six API panels. Clears stale data on selection changes and fails closed on request errors. Independent requests are not an atomic snapshot. No write forms, no browser-specific test yet, no migration. Transaction selector limited to latest 100. Unsafe JS integer values are not formatted as money.

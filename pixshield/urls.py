@@ -119,3 +119,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .declarations import declarations
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/declarations/",declarations)]
+
+from .commercial_workspace import commercial_workspace
+urlpatterns += [path("commercial/",commercial_workspace)]
