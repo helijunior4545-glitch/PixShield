@@ -227,3 +227,10 @@ class FinancialDispute(models.Model):
             models.UniqueConstraint(fields=["commercial_transaction","reference"],name="unique_financial_dispute_reference"),
             models.CheckConstraint(condition=models.Q(amount_cents__gt=0),name="financial_dispute_positive_amount"),
         ]
+
+
+class DisputeWorkflow(models.Model):
+    dispute=models.OneToOneField(FinancialDispute,on_delete=models.PROTECT,primary_key=True)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    tasks=models.JSONField(default=dict)
+    created_at=models.DateTimeField(auto_now_add=True)

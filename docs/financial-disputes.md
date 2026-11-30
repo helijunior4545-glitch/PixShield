@@ -10,3 +10,6 @@ Read-only consolidated analysis reuses lifecycle, trust, reconciliation, declara
 
 ## V34.4
 Read-only deterministic suggested investigation tasks and topological parallel waves from consolidated analysis. Collection and integrity review precede source verification; truncated scope review precedes dependent tasks; human review follows all suggestions. No execution, persistence, external provider connection, duration estimate or fund action. Same rules across claimant and amount. No migration.
+
+## V34.5
+Persist one frozen suggested task plan per dispute, assign active tenant owner/analyst, require assignee and completed dependencies plus nonempty note for completion. Organization lock serializes writes, audit records each mutation. Truncated analysis blocks initialization. Completion is operator-reported, not proof. No automatic refresh, reopening, independent reviewer requirement, or fund action. Migration 0025.
