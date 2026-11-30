@@ -276,3 +276,15 @@ class InstitutionalReceipt(models.Model):
     created_at=models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["integration","event_id"],name="unique_institutional_event")]
+
+
+class InstitutionalVerificationRequest(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    integration=models.ForeignKey(InstitutionalIntegration,on_delete=models.PROTECT)
+    dispute=models.ForeignKey(FinancialDispute,on_delete=models.PROTECT)
+    evidence=models.ForeignKey(TransactionEvidence,on_delete=models.PROTECT)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    receipt=models.ForeignKey(InstitutionalReceipt,on_delete=models.PROTECT,null=True,blank=True)
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["integration","dispute","evidence"],name="unique_institutional_request")]

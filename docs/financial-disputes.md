@@ -70,3 +70,6 @@ Institutional evidence preview validates a strict versioned BRL envelope, exact 
 
 ## V37.3
 Owner-pinned Ed25519 key; session-authenticated owner/analyst submits signed canonical envelope bound to organization, integration, transaction, timestamp and record. Five-minute freshness window; unique event per integration, exact retry idempotent within window, conflicts rejected. Receipts are quarantined, not commercial evidence. Key possession is not institutional identity or external authorization. No direct machine endpoint, key rotation, external trust or funds actions yet. Migration 0028 required.
+
+## V37.4
+Tenant-scoped verification request drafts bind integration, dispute and evidence. Candidate receipt linking checks scope, transaction, source reference, content hash, stored digest and Ed25519 signature. No external dispatch or authenticated request-response binding; candidate association is not independent verification. Migration 0029 required.

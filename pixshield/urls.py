@@ -203,3 +203,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/institutional-integrations
 
 from .institutional_exchange import register_key,receive
 urlpatterns += [path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/key/",register_key),path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/evidence/receive/",receive)]
+
+from .institutional_requests import requests as institutional_requests,link_candidate
+urlpatterns += [path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/verification-requests/",institutional_requests),path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/verification-requests/<uuid:request_id>/candidate/",link_candidate)]
