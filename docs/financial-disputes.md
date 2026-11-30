@@ -13,3 +13,6 @@ Read-only deterministic suggested investigation tasks and topological parallel w
 
 ## V34.5
 Persist one frozen suggested task plan per dispute, assign active tenant owner/analyst, require assignee and completed dependencies plus nonempty note for completion. Organization lock serializes writes, audit records each mutation. Truncated analysis blocks initialization. Completion is operator-reported, not proof. No automatic refresh, reopening, independent reviewer requirement, or fund action. Migration 0025.
+
+## V34.6
+Read-only membership-scoped dispute workspace with analysis, timeline, reconciliation, conflicts, suggested waves and persisted task progress. All-or-nothing detail display, generation guard, textContent, no-store and CSP. No UI mutations; task assignment/completion remain API-only. Queries are non-atomic and browser integration validation is deferred to V34.7. No migration.

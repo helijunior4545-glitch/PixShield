@@ -155,3 +155,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .dispute_workflow import workflow
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/workflow/",workflow)]
+
+from .dispute_workspace import dispute_workspace
+urlpatterns += [path("dispute-workspace/",dispute_workspace)]
