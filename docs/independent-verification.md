@@ -20,3 +20,6 @@ Owner enrollment of one immutable administrative public key per source. Signed v
 
 ## V33.5
 Read-only evidence corroboration revalidates stored signatures, current source scope/revocation and evidence integrity. Groups identical public keys, deduplicates positions, flags contradictory positions and shared keys. Bounded to 500 attestations; truncated results cannot claim alignment. Distinct keys are not proof of institutional independence; all conclusions remain inconclusive. No migration. No external identity verification or automatic decision.
+
+## V33.6
+Read-only verification workspace at /verification-workspace/, linked from commercial investigation. Membership-scoped selectors, source registry, verification plan and corroboration summaries, exclusion reasons and truncation warnings. Clears stale and partial results on selection or failure. Administrative writes and individual attestation records remain API-only; browser integration testing planned for V33.7. No migration.
