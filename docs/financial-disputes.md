@@ -19,3 +19,6 @@ Read-only membership-scoped dispute workspace with analysis, timeline, reconcili
 
 ## V34.7
 PostgreSQL concurrent initialization and completion checks, browser integration and simulated 503 fail-closed check, 20 sequential authenticated analysis requests with measured p95/max, and nonempty dispute/workflow restore assertions. Smoke measurements are not a capacity benchmark. No migration. Atomic snapshot, claim-specific binding and workflow refresh remain open.
+
+## V35.1
+Read-only temporal review, sealed records only, explicit undated/excluded records, conservative unique-pair sequence checks suppressed for truncated samples, event-after-recording review signal. No assumed payment-before-delivery rule. Declared timestamps and seals do not prove truth; no fraud verdict or fund action. No migration.
