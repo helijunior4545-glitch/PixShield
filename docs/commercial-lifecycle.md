@@ -17,3 +17,6 @@ GET/POST declarations/ records operator-attributed buyer/seller positions on fiv
 
 ## V32.5
 Read-only commercial workspace at /commercial/ with membership-scoped organization and transaction selectors and six API panels. Clears stale data on selection changes and fails closed on request errors. Independent requests are not an atomic snapshot. No write forms, no browser-specific test yet, no migration. Transaction selector limited to latest 100. Unsafe JS integer values are not formatted as money.
+
+## V32.6
+Adds cross-panel adversarial tests, real Chromium commercial workflow with authenticated API fixture creation and fail-closed simulated 503, and restore counts for relationship, amount and declaration tables. No migration. No claim of production throughput, atomic snapshots, independent verification or dedicated concurrent commercial load testing.
