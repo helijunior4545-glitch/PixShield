@@ -52,3 +52,6 @@ Manifest from the same bounded analysis inputs records evidence, declarations an
 
 ## V36.4
 Append-only snapshot API captures versioned draft JSON with canonical SHA-256 payload digest and audit event. Organization write lock serializes cooperating writers on PostgreSQL; no claim of atomic MVCC snapshot. Monetary integer fields ending in _cents (including nested totals) become decimal strings in stored payload only. Detail fails closed on digest mismatch. No external anchor, signature, database-level immutability or retention policy. Migration 0026 required.
+
+## V36.5
+GET snapshot export/json/ or export/pdf/ returns a scoped, no-store attachment only after payload digest verification. JSON contains the canonical snapshot envelope; PDF is a confidential English draft rendering with page numbers and limitations, not a signed document. Full export is available to authorized organization members; no selective redaction, external anchor or PDF-byte signature. PDF layout and maximum-size performance require further validation.

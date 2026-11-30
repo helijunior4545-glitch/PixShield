@@ -109,3 +109,41 @@ class DossierTests(TestCase):
         self.capture()
         self.capture()
         self.assertEqual([x["version"] for x in self.client.get(self.url+"snapshots/").json()["snapshots"]],[2,1])
+
+    def export_url(self,format):
+        a=self.capture().json()
+        return self.url+"snapshots/"+a["id"]+"/export/"+format+"/",a
+    def test_export_json(self):
+        from .dossier_snapshots import digest
+        url,a=self.export_url("json")
+        r=self.client.get(url)
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.json()["payload"],a["payload"])
+        self.assertEqual(digest(r.json()["payload"]),a["sha256"])
+        self.assertIn("attachment",r["Content-Disposition"])
+        self.assertIn("no-store",r["Cache-Control"])
+    def test_export_pdf(self):
+        url,a=self.export_url("pdf")
+        r=self.client.get(url)
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r["Content-Type"],"application/pdf")
+        self.assertTrue(r.content.startswith(b"%PDF-"))
+        self.assertIn(b"%%EOF",r.content[-32:])
+    def test_export_tamper(self):
+        from .models import DossierSnapshot
+        url,a=self.export_url("pdf")
+        DossierSnapshot.objects.filter(pk=a["id"]).update(payload={})
+        self.assertEqual(self.client.get(url).status_code,409)
+        self.assertEqual(self.client.get(url.replace("/pdf/","/json/")).status_code,409)
+    def test_export_revoked(self):
+        url,a=self.export_url("json")
+        self.m.delete()
+        self.assertEqual(self.client.get(url).status_code,404)
+    def test_export_foreign_scope(self):
+        url,a=self.export_url("json")
+        o=Organization.objects.create(name="Other")
+        Membership.objects.create(organization=o,user=self.u,role="owner")
+        self.assertEqual(self.client.get(url.replace(str(self.o.pk),str(o.pk))).status_code,404)
+    def test_export_invalid_format(self):
+        url,a=self.export_url("html")
+        self.assertEqual(self.client.get(url).status_code,404)
