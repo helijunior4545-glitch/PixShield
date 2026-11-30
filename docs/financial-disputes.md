@@ -4,3 +4,6 @@ Register operator-attributed buyer, seller or unknown claims against a tenant-sc
 
 ## V34.2
 Versioned suggested evidence-kind matrix for all six dispute reasons. Same requirements regardless of claimant or amount. Distinguishes not recorded, unknown due to truncation, unsealed, integrity conflict and awaiting verification; no legal mandate or independent verification asserted. Other requires manual scope. Read-only tenant-scoped endpoint; no migration. Transaction-level evidence is not yet explicitly linked to individual claims, and no attestation evaluation is performed in this stage.
+
+## V34.3
+Read-only consolidated analysis reuses lifecycle, trust, reconciliation, declarations, requirements and corroboration engines. Shared bounded evidence set (500), declaration and global attestation caps (500 each), explicit truncation and non-atomic snapshot disclosure. Transaction context is not claim-specific proof. No fund action or independent identity verification. No migration.

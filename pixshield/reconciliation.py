@@ -49,6 +49,9 @@ def reconciliation(request,org_id,transaction_id):
             return JsonResponse({"evidence_id":str(pk),"amount_cents":amount,"verification":"unverified"},status=201 if created else 200)
     items=list(qs.select_related("commercial_transaction","evidenceamount").order_by("created_at","id")[:501])
     truncated=len(items)>500
+    return JsonResponse(reconcile(row,items[:500],truncated))
+
+def reconcile(row,items,truncated=False):
     totals={kind:0 for kind in KINDS}
     missing=[]
     conflicts=[]
@@ -75,8 +78,8 @@ def reconciliation(request,org_id,transaction_id):
         if totals["refund"]>totals["payment"]:signals.append("declared_refund_exceeds_payment")
         if totals["delivery"]>row.amount_cents:signals.append("declared_delivery_exceeds_order")
         if totals["dispute"]>totals["payment"]:signals.append("declared_dispute_exceeds_payment")
-    return JsonResponse({"transaction_id":str(row.pk),"order_amount_cents":row.amount_cents,"declared_totals_cents":totals,
+    return {"transaction_id":str(row.pk),"order_amount_cents":row.amount_cents,"declared_totals_cents":totals,
         "missing_amount_ids":missing,"integrity_conflict_ids":conflicts,"duplicate_reference_ids":duplicates,"truncated":truncated,
         "arithmetic_available":complete,"review_signals":signals,
         "declared_net_payment_cents":totals["payment"]-totals["refund"] if complete else None,
-        "conclusion":"inconclusive","disclaimer":"Valores declarados, não liquidação confirmada. Totais podem omitir eventos e não autorizam retenção ou devolução."})
+        "conclusion":"inconclusive","disclaimer":"Valores declarados, não liquidação confirmada. Totais podem omitir eventos e não autorizam retenção ou devolução."}

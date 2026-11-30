@@ -25,15 +25,7 @@ def declarations(request,org_id,transaction_id):
     if request.method=="GET":
         items=list(qs.order_by("created_at","id")[:501])
         truncated=len(items)>500
-        summaries=[]
-        for topic in TOPICS:
-            positions={party:sorted({item.position for item in items[:500] if item.topic==topic and item.party==party}) for party in PARTIES}
-            buyer,seller=map(set,(positions["buyer"],positions["seller"]))
-            conflict=("affirm" in buyer and "deny" in seller) or ("deny" in buyer and "affirm" in seller)
-            internal=[party for party in PARTIES if {"affirm","deny"}<=set(positions[party])]
-            summaries.append({"topic":topic,"positions":positions,"cross_party_conflict":conflict,"internal_conflict_parties":internal,
-                "missing_parties":None if truncated else [party for party in PARTIES if not positions[party]]})
-        return JsonResponse({"declarations":[serialize(item) for item in items[:500]],"topics":summaries,"truncated":truncated,"conclusion":"inconclusive","disclaimer":"Versões atribuídas por operadores, não depoimentos autenticados das partes. Divergência não comprova fraude."})
+        return JsonResponse(summarize_declarations(items[:500],truncated))
     try:
         data=body(request)
         if set(data)!={"reference","party","topic","position"}:
@@ -55,3 +47,16 @@ def declarations(request,org_id,transaction_id):
         if created:
             AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="party.declaration",target=str(item.pk))
         return JsonResponse(serialize(item),status=201 if created else 200)
+
+def summarize_declarations(items,truncated=False):
+    def serialize(item):
+        return {"id":str(item.pk),"reference":item.reference,"party":item.party,"topic":item.topic,"position":item.position,"created_at":item.created_at,"party_identity":"unverified","attribution":"operator_recorded"}
+    summaries=[]
+    for topic in TOPICS:
+        positions={party:sorted({item.position for item in items[:500] if item.topic==topic and item.party==party}) for party in PARTIES}
+        buyer,seller=map(set,(positions["buyer"],positions["seller"]))
+        conflict=("affirm" in buyer and "deny" in seller) or ("deny" in buyer and "affirm" in seller)
+        internal=[party for party in PARTIES if {"affirm","deny"}<=set(positions[party])]
+        summaries.append({"topic":topic,"positions":positions,"cross_party_conflict":conflict,"internal_conflict_parties":internal,
+            "missing_parties":None if truncated else [party for party in PARTIES if not positions[party]]})
+    return {"declarations":[serialize(item) for item in items[:500]],"topics":summaries,"truncated":truncated,"conclusion":"inconclusive","disclaimer":"Versões atribuídas por operadores, não depoimentos autenticados das partes. Divergência não comprova fraude."}
