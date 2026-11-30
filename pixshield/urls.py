@@ -116,3 +116,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .reconciliation import reconciliation
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/reconciliation/",reconciliation)]
+
+from .declarations import declarations
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/declarations/",declarations)]

@@ -167,3 +167,16 @@ class EvidenceAmount(models.Model):
     amount_cents=models.PositiveBigIntegerField()
     actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
     created_at=models.DateTimeField(auto_now_add=True)
+
+
+class PartyDeclaration(models.Model):
+    id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    commercial_transaction=models.ForeignKey(CommercialTransaction,on_delete=models.CASCADE)
+    actor=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    reference=models.CharField(max_length=120)
+    party=models.CharField(max_length=12)
+    topic=models.CharField(max_length=24)
+    position=models.CharField(max_length=12)
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["commercial_transaction","reference"],name="unique_party_declaration")]

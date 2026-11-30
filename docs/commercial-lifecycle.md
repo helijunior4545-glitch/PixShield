@@ -11,3 +11,6 @@ Explicit directed declared links between evidence records: payment_for and deliv
 
 ## V32.3
 GET/POST reconciliation/ stores one declared amount per payment, delivery, refund or dispute evidence. Integer cents; delivery amount is declared monetary value, not quantity. Identical retry is idempotent; changed amount conflicts. Duplicate category/reference, missing amounts, integrity mismatches or truncation suppress net arithmetic and review signals. Totals are partial declared observations, not confirmed balances; even arithmetic_available does not prove completeness of real events. Amount declarations are audited but not cryptographically sealed. No per-payment allocation or automatic money movement. Migration 0020 required.
+
+## V32.4
+GET/POST declarations/ records operator-attributed buyer/seller positions on five structured topics. Both parties use identical affirm/deny/unknown options. Detects cross-party and internal contradictions without a verdict; agreement is not independent confirmation. References are idempotent, changes conflict, writes audited. First 500 records, explicit truncation. No direct buyer portal, party authentication, evidence attachments or cryptographic seal for declarations. Migration 0021 required.
