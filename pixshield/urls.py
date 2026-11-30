@@ -173,3 +173,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .manipulation_review import manipulation
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/manipulation-review/",manipulation)]
+
+from .contradiction_workspace import contradiction_workspace
+urlpatterns += [path("contradiction-workspace/",contradiction_workspace)]

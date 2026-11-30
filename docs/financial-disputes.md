@@ -34,3 +34,6 @@ Transaction-scoped source review aggregates existing cryptographic corroboration
 
 ## V35.5
 Manipulation review distinguishes record digest mismatch, malformed declared content digest, sealed reference/content divergence and missing seals. No original document inspection, external anchor, intent inference or funds action. Bounded tenant-scoped read-only endpoint. No migration.
+
+## V35.6
+Read-only contradiction workspace at /contradiction-workspace/ combines five scoped API reads with schema/transaction checks, generation guard and fail-closed rendering. No atomic snapshot, no summed risk score. Exact safe integer cents displayed without division. Dedicated browser/adversarial and load tests deferred to V35.7. No migration.
