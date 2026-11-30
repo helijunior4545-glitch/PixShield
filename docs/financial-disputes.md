@@ -28,3 +28,6 @@ Financial review separates completeness per category, excludes unsealed/mismatch
 
 ## V35.3
 Same-organization cross-transaction evidence reuse review using exact declared digest and kind/reference matches, matching seals only. Bounded local and candidate queries, explicit truncation, no cross-tenant matching or fraud verdict. Shared documents may be legitimate. No migration or new index; candidate scan and worst-case response size need operational benchmarking.
+
+## V35.4
+Transaction-scoped source review aggregates existing cryptographic corroboration and operator-attributed declarations, preserving distinct meanings. Reports observed signed conflicts, same-key conflicts, shared keys, excluded attestations and party declaration conflicts. Bounded non-atomic reads; no majority verdict or independent identity claim. Aggregation tests mock corroboration; existing cryptographic tests remain in suite. No migration.

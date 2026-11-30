@@ -167,3 +167,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .evidence_reuse import reuse
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/evidence-reuse/",reuse)]
+
+from .source_review import sources as source_review_view
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/source-review/",source_review_view)]
