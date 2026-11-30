@@ -19,7 +19,7 @@ sha256sum -c "$tmp/backup.sha256"
 pg createdb -U pixshield "$target"
 created=1
 pg pg_restore -U pixshield --exit-on-error --no-owner --no-acl --dbname="$target" < "$tmp/backup.dump"
-for table in django_migrations auth_user pixshield_organization pixshield_investigation pixshield_case pixshield_integrationkey pixshield_securityevent pixshield_commercialtransaction pixshield_transactionevidence pixshield_evidencerelationship pixshield_evidenceamount pixshield_partydeclaration; do
+for table in django_migrations auth_user pixshield_organization pixshield_investigation pixshield_case pixshield_integrationkey pixshield_securityevent pixshield_commercialtransaction pixshield_transactionevidence pixshield_evidencerelationship pixshield_evidenceamount pixshield_partydeclaration pixshield_verificationsource pixshield_attestationkey pixshield_evidenceattestation; do
   original=$(pg psql -U pixshield -X -At -v ON_ERROR_STOP=1 -d pixshield -c "SELECT count(*) FROM $table")
   restored=$(pg psql -U pixshield -X -At -v ON_ERROR_STOP=1 -d "$target" -c "SELECT count(*) FROM $table")
   [[ "$original" == "$restored" ]] || { echo "Mismatch: $table"; exit 1; }

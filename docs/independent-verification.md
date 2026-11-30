@@ -23,3 +23,6 @@ Read-only evidence corroboration revalidates stored signatures, current source s
 
 ## V33.6
 Read-only verification workspace at /verification-workspace/, linked from commercial investigation. Membership-scoped selectors, source registry, verification plan and corroboration summaries, exclusion reasons and truncation warnings. Clears stale and partial results on selection or failure. Administrative writes and individual attestation records remain API-only; browser integration testing planned for V33.7. No migration.
+
+## V33.7
+PostgreSQL concurrent replay and distinct-nonce tests, verification workspace browser integration and fail-closed checks, and restored row counts for verification sources, keys and attestations. Recovery counts do not prove restored signature validity; institutional identity and key rotation remain outside this milestone. No migration.
