@@ -67,3 +67,6 @@ Institutional integration registry records owner-requested evidence scopes by in
 
 ## V37.2
 Institutional evidence preview validates a strict versioned BRL envelope, exact decimal-string cents, UTC timestamps, requested scope and tenant transaction binding. The digest is deterministic and binds tenant, integration and transaction identifiers. Preview does not persist, authenticate the institution, enforce deduplication or grant authorization. Actual ingestion remains disabled until authenticated exchange is implemented.
+
+## V37.3
+Owner-pinned Ed25519 key; session-authenticated owner/analyst submits signed canonical envelope bound to organization, integration, transaction, timestamp and record. Five-minute freshness window; unique event per integration, exact retry idempotent within window, conflicts rejected. Receipts are quarantined, not commercial evidence. Key possession is not institutional identity or external authorization. No direct machine endpoint, key rotation, external trust or funds actions yet. Migration 0028 required.

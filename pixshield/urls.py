@@ -200,3 +200,6 @@ urlpatterns += [
 
 from .institutional_protocol import preview as institutional_preview
 urlpatterns += [path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/evidence/preview/",institutional_preview)]
+
+from .institutional_exchange import register_key,receive
+urlpatterns += [path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/key/",register_key),path("api/organizations/<uuid:org_id>/institutional-integrations/<uuid:integration_id>/evidence/receive/",receive)]

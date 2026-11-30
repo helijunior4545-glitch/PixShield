@@ -259,3 +259,20 @@ class InstitutionalIntegration(models.Model):
     revoked_at=models.DateTimeField(null=True,blank=True)
     class Meta:
         constraints=[models.UniqueConstraint(fields=["organization","reference"],name="unique_institutional_integration")]
+
+
+class InstitutionalKey(models.Model):
+    integration=models.OneToOneField(InstitutionalIntegration,on_delete=models.PROTECT,primary_key=True)
+    public_key=models.CharField(max_length=64)
+    created_at=models.DateTimeField(auto_now_add=True)
+
+
+class InstitutionalReceipt(models.Model):
+    integration=models.ForeignKey(InstitutionalIntegration,on_delete=models.PROTECT)
+    event_id=models.CharField(max_length=120)
+    envelope=models.JSONField()
+    sha256=models.CharField(max_length=64)
+    signature=models.CharField(max_length=128)
+    created_at=models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=["integration","event_id"],name="unique_institutional_event")]
