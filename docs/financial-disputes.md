@@ -31,3 +31,6 @@ Same-organization cross-transaction evidence reuse review using exact declared d
 
 ## V35.4
 Transaction-scoped source review aggregates existing cryptographic corroboration and operator-attributed declarations, preserving distinct meanings. Reports observed signed conflicts, same-key conflicts, shared keys, excluded attestations and party declaration conflicts. Bounded non-atomic reads; no majority verdict or independent identity claim. Aggregation tests mock corroboration; existing cryptographic tests remain in suite. No migration.
+
+## V35.5
+Manipulation review distinguishes record digest mismatch, malformed declared content digest, sealed reference/content divergence and missing seals. No original document inspection, external anchor, intent inference or funds action. Bounded tenant-scoped read-only endpoint. No migration.

@@ -170,3 +170,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .source_review import sources as source_review_view
 urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/source-review/",source_review_view)]
+
+from .manipulation_review import manipulation
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/manipulation-review/",manipulation)]
