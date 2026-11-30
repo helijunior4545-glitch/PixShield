@@ -26,3 +26,6 @@ Read-only verification workspace at /verification-workspace/, linked from commer
 
 ## V33.7
 PostgreSQL concurrent replay and distinct-nonce tests, verification workspace browser integration and fail-closed checks, and restored row counts for verification sources, keys and attestations. Recovery counts do not prove restored signature validity; institutional identity and key rotation remain outside this milestone. No migration.
+
+## V33.7.1
+The disposable CI recovery drill seeds two Ed25519 keys and contradictory signed attestations, verifies evidence seals, tenant and record binding, both signatures and the inconclusive conflict pattern before and after restore, and compares canonical fixture fingerprints. Private keys are ephemeral and not persisted. This is fixture assurance, not institutional authentication or exhaustive production recovery certification. No migration.
