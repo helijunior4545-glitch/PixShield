@@ -134,3 +134,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .attestation_records import enroll_key,submit_attestation
 urlpatterns += [path("api/organizations/<uuid:org_id>/verification-sources/<uuid:source_id>/key/",enroll_key),path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/evidence/<uuid:evidence_id>/attestations/",submit_attestation)]
+
+from .corroboration import corroboration
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/evidence/<uuid:evidence_id>/corroboration/",corroboration)]

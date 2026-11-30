@@ -17,3 +17,6 @@ CI dependency audit 46334488172 reported PYSEC-2026-3552, 3553 and 3554 in crypt
 
 ## V33.4
 Owner enrollment of one immutable administrative public key per source. Signed v2 payload includes UUID nonce and UTC timestamp; acceptance window five minutes past, thirty seconds future. Persist signature and record digest; unique key/nonce and organization row lock reject replay. Source revocation blocks new submissions. No verified institutional identity, key rotation, independent corroboration, or dedicated concurrent test yet. Migration 0023 required.
+
+## V33.5
+Read-only evidence corroboration revalidates stored signatures, current source scope/revocation and evidence integrity. Groups identical public keys, deduplicates positions, flags contradictory positions and shared keys. Bounded to 500 attestations; truncated results cannot claim alignment. Distinct keys are not proof of institutional independence; all conclusions remain inconclusive. No migration. No external identity verification or automatic decision.
