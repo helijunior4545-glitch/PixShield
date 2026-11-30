@@ -1,0 +1,6 @@
+"use strict";
+const form=document.getElementById("demo"),status=document.getElementById("status"),results=document.getElementById("results");
+form.addEventListener("submit",async event=>{
+ event.preventDefault();const button=form.querySelector("button");button.disabled=true;results.replaceChildren();document.getElementById("raw").textContent="";status.textContent="Verificando...";
+ try{const response=await fetch("/api/connector-demo/",{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":form.querySelector("[name=csrfmiddlewaretoken]").value},body:JSON.stringify({connector:document.getElementById("connector").value})});if(!response.ok)throw Error("request");const data=await response.json();for(const [key,label] of [["signature_verified","Assinatura Ed25519"],["request_correlated","Correlação SHA-256"],["tampering_rejected","Adulteração rejeitada"]]){const item=document.createElement("div");item.className="tile";item.textContent=(data[key]===true?"✓ ":"✕ ")+label;results.append(item)}document.getElementById("raw").textContent=JSON.stringify(data,null,2);status.textContent="Simulação concluída. Nenhuma instituição real foi consultada."}catch{status.textContent="Não foi possível executar a simulação."}finally{button.disabled=false}
+});

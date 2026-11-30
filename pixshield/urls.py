@@ -209,3 +209,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/institutional-integrations
 
 from .hub import hub
 urlpatterns += [path("hub/",hub,name="pixshield_hub")]
+
+from .connector_demo import demo as connector_demo, demo_api as connector_demo_api
+urlpatterns += [path("connector-demo/",connector_demo),path("api/connector-demo/",connector_demo_api)]
