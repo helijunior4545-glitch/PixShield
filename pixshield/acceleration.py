@@ -24,3 +24,21 @@ def acceleration(request,org_id,transaction_id,dispute_id):
 @require_GET
 def acceleration_page(request):
     return render(request,"pixshield/acceleration.html")
+
+def benchmark():
+    # Illustrative assumptions, not measured institutional response times.
+    stages=[("intake",2,()),("bank",8,("intake",)),("merchant",6,("intake",)),("payment_provider",8,("intake",)),("reconcile",2,("bank","merchant","payment_provider")),("human_review",2,("reconcile",))]
+    finish={}
+    rows=[]
+    for name,hours,deps in stages:
+        start=max((finish[d] for d in deps),default=0)
+        finish[name]=start+hours
+        rows.append({"name":name,"hours":hours,"start":start,"finish":finish[name]})
+    serial=sum(h for _,h,_ in stages)
+    parallel=max(finish.values())
+    return {"stages":rows,"serial_hours":serial,"parallel_hours":parallel,"saved_hours":serial-parallel,"reduction_percent":round(100*(serial-parallel)/serial,1),"synthetic":True,"measured":False,"human_review_required":True}
+
+@never_cache
+@require_GET
+def benchmark_api(request):
+    return JsonResponse(benchmark())

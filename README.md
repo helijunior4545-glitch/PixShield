@@ -1,6 +1,17 @@
 # PixShield
 
-**Antes de pagar, entenda o risco.**
+**Investigações Pix: de dias para horas.**
+
+PixShield targets faster evidence-based Pix investigations through dependency-aware parallel work, cryptographic evidence checks and human review. The 24-hour target is aspirational, not a measured bank SLA. The seven-day MED reference is a regulatory maximum, not a measured baseline.
+
+## Hackathon demo (no account required)
+
+1. Open `/overview/` and enter `/hub/`.
+2. Open `/acceleration/` and run the synthetic scheduling benchmark. The same six tasks take 28 hypothetical hours sequentially and 14 with parallel independent checks (50% modeled reduction).
+3. Open `/connector-demo/` to execute real Ed25519 signature verification and rejection of a modified synthetic financial amount.
+4. With an authorized organization account, use the dispute, verification, contradiction and dossier workspaces for persistent evidence review.
+
+No live bank connections, automatic MED decisions or fund movement. Benchmark durations are assumptions, not field measurements.
 
 PixShield é um laboratório de segurança Pix para o **Hack Brasil 2026 — Cibersegurança**. Analisa o formato TLV/EMV de um Pix Copia e Cola, valida o CRC16 e explica os sinais de risco técnico.
 
@@ -42,7 +53,7 @@ Para produção, defina `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` (forte), `DJANGO_A
 
 - [x] Repositório público
 - [x] Código do MVP, testes e Dockerfile
-- [ ] Testes confirmados no CI
+- [x] Testes confirmados no CI (586 at commit 8425228; check latest run)
 - [ ] Demo hospedada
 - [ ] Vídeo demonstrativo de até 3 minutos
 - [ ] Submissão ao Hack Brasil

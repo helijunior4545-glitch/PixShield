@@ -15,3 +15,13 @@ class AccelerationTests(SimpleTestCase):
         self.assertTrue(readiness({})["human_review_required"])
     def test_page(self):
         self.assertContains(self.client.get("/acceleration/"),"24 h")
+
+    def test_benchmark(self):
+        from .acceleration import benchmark
+        r=benchmark()
+        self.assertEqual(r["serial_hours"],28)
+        self.assertEqual(r["parallel_hours"],14)
+        self.assertEqual(r["reduction_percent"],50)
+        self.assertFalse(r["measured"])
+    def test_benchmark_api(self):
+        self.assertEqual(self.client.get("/api/acceleration/benchmark/").json()["synthetic"],True)

@@ -215,3 +215,6 @@ urlpatterns += [path("connector-demo/",connector_demo),path("api/connector-demo/
 
 from .acceleration import acceleration,acceleration_page
 urlpatterns += [path("acceleration/",acceleration_page),path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/acceleration/",acceleration)]
+
+from .acceleration import benchmark_api
+urlpatterns += [path("api/acceleration/benchmark/",benchmark_api)]
