@@ -212,3 +212,6 @@ urlpatterns += [path("hub/",hub,name="pixshield_hub")]
 
 from .connector_demo import demo as connector_demo, demo_api as connector_demo_api
 urlpatterns += [path("connector-demo/",connector_demo),path("api/connector-demo/",connector_demo_api)]
+
+from .acceleration import acceleration,acceleration_page
+urlpatterns += [path("acceleration/",acceleration_page),path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/disputes/<uuid:dispute_id>/acceleration/",acceleration)]
