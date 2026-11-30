@@ -122,3 +122,6 @@ urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<u
 
 from .commercial_workspace import commercial_workspace
 urlpatterns += [path("commercial/",commercial_workspace)]
+
+from .verification_sources import verification_sources
+urlpatterns += [path("api/organizations/<uuid:org_id>/commercial-transactions/<uuid:transaction_id>/verification-plan/",verification_sources)]
