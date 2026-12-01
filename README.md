@@ -60,7 +60,7 @@ Para produção, defina `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` (forte), `DJANGO_A
 - [x] Repositório público
 - [x] Código do MVP, testes e Dockerfile
 - [x] Testes confirmados no CI (586 at commit 8425228; check latest run)
-- [ ] Demo hospedada
+- [x] Demo hospedada
 - [x] Vídeo demonstrativo de até 3 minutos
 - [x] Submissão ao Hack Brasil
 
