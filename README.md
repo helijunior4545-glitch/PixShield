@@ -1,5 +1,11 @@
 # PixShield
 
+## Demo em vídeo — Hack Brasil 2026
+
+[![Assista à demonstração do PixShield](https://img.youtube.com/vi/l8BYI2lOQpU/hqdefault.jpg)](https://youtu.be/l8BYI2lOQpU)
+
+[Assistir no YouTube](https://youtu.be/l8BYI2lOQpU)
+
 **Investigações Pix: de dias para horas.**
 
 PixShield targets faster evidence-based Pix investigations through dependency-aware parallel work, cryptographic evidence checks and human review. The 24-hour target is aspirational, not a measured bank SLA. The seven-day MED reference is a regulatory maximum, not a measured baseline.
@@ -55,8 +61,8 @@ Para produção, defina `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` (forte), `DJANGO_A
 - [x] Código do MVP, testes e Dockerfile
 - [x] Testes confirmados no CI (586 at commit 8425228; check latest run)
 - [ ] Demo hospedada
-- [ ] Vídeo demonstrativo de até 3 minutos
-- [ ] Submissão ao Hack Brasil
+- [x] Vídeo demonstrativo de até 3 minutos
+- [x] Submissão ao Hack Brasil
 
 ## Licença
 
