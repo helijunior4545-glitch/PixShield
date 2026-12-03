@@ -23,7 +23,7 @@ def credentials(request,org_id,key_id=None):
     if m.role!="owner":return JsonResponse({"error":"Forbidden"},status=403)
     qs=IntegrationKey.objects.filter(organization_id=org_id)
     if request.method=="GET":
-        return JsonResponse({"keys":list(qs.order_by("-created_at").values("id","label","scope","active","created_at","total_requests")[:100])})
+        return JsonResponse({"keys":list(qs.order_by("-created_at").values("id","label","scope","active","created_at","total_requests","expires_at")[:100])})
     with transaction.atomic():
         Organization.objects.select_for_update().get(pk=org_id)
         if request.method=="DELETE" and key_id:
@@ -35,13 +35,16 @@ def credentials(request,org_id,key_id=None):
         if request.method!="POST" or key_id:return JsonResponse({"error":"Invalid operation"},status=405)
         try:
             data=body(request);label=data.get("label");scope=data.get("scope","analyze")
+            days=data.get("expires_in_days",90)
+            if type(days) is not int or not 1<=days<=365:
+                raise ValueError("Invalid expiration period")
             if not isinstance(label,str) or not label.strip() or len(label)>120 or scope not in ("analyze","analyze_basic"):raise ValueError("Invalid label or scope")
         except ValueError as e:return JsonResponse({"error":str(e)},status=400)
         if qs.filter(active=True).count()>=20:return JsonResponse({"error":"Active key limit"},status=409)
         token="ps_"+secrets.token_urlsafe(32)
-        key=qs.create(organization_id=org_id,label=label.strip(),digest=digest(token),scope=scope)
+        key=qs.create(organization_id=org_id,label=label.strip(),digest=digest(token),scope=scope,expires_at=timezone.now()+timedelta(days=days))
         AuditEvent.objects.create(organization_id=org_id,actor=request.user,action="integration.create",target=str(key.pk))
-        return JsonResponse({"id":str(key.pk),"token":token,"scope":scope},status=201)
+        return JsonResponse({"id":str(key.pk),"token":token,"scope":scope,"expires_at":key.expires_at.isoformat()},status=201)
 
 @csrf_exempt
 @never_cache
@@ -53,6 +56,8 @@ def external_analyze(request):
         key=IntegrationKey.objects.select_for_update().filter(digest=digest(auth[7:]),active=True).first()
         if not key:return JsonResponse({"error":"Invalid credential"},status=401)
         now=timezone.now()
+        if key.expires_at is not None and key.expires_at<=now:
+            return JsonResponse({"error":"Invalid credential"},status=401)
         if not key.window_start or now-key.window_start>=timedelta(minutes=1):
             key.window_start=now;key.window_count=0
         if key.window_count>=60:
